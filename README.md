@@ -1,8 +1,41 @@
-﻿# VisLab Studio 2.0
+# VisLab Studio 2.1
 
-브라우저에서 부품을 만들고 배치하는 Three.js 기반 3D 편집기입니다. WebGL 2를 지원하는 브라우저에서 [index.html](index.html)을 내려받아 열면 오프라인으로 작동합니다.
+브라우저에서 부품을 만들고 배치하는 Three.js 기반 3D 편집기입니다. WebGL 2를 지원하는 브라우저에서 [offline/index.html](offline/index.html)을 내려받아 열면 오프라인으로 작동합니다.
 
 ![작업등 편집 화면](studio.jpg)
+
+## 2.1 사진을 보고 고치는 방법
+
+[편집기 실행](https://iseungsang01.github.io/VisLab/) · [정문 지상 시점](https://iseungsang01.github.io/VisLab/campus.html?cam=hero) · [오프라인 패키지](https://github.com/iseungsang01/VisLab/releases/tag/v2.1.0)
+
+![정문 지상 시점](street.jpg)
+
+1. 편집기에서 목표 사진을 열고 분할 또는 겹치기로 구도를 맞춥니다. 형태에서는 무채색 기본 조명을, 조명에서는 현재 조명과 무채색을, 재질에서는 최종 표면을 봅니다.
+2. 검토 ZIP을 저장합니다. 목표 사진 사본, 렌더 세 장, 부품 정보와 검토 지시가 들어갑니다. 외부에 전달하기 전에 사진과 부품 이름을 확인하세요.
+3. Codex에 ZIP을 주고 review.md에 따라 review.json을 요청합니다. 같은 탭에서 AI 의견 열기로 읽어 위치, 바꿀 값, 이유를 확인합니다. 수정 적용은 한 번에 한 항목만 처리합니다. 확인 전 장면이나 카메라를 바꿨으면 다시 검토하세요.
+4. 같은 시점에서 다시 ZIP을 저장하면 직전 렌더가 포함됩니다. 개선되지 않으면 취소합니다. AI의 판단은 시각적 의견이며 실측 품질 인증이 아닙니다.
+
+정문 예제는 사진 비교와 6점 카메라 맞춤을 지원합니다. 지상 시점처럼 기둥이 가까이 보이는 측면 사진에서 안내 순서대로 점을 찍으세요. 오차는 프레임 높이 대비 여섯 점의 투영 거리 RMS입니다. 정문은 별도 코드 예제이므로 편집기의 JSON 부품 수정은 편집기 모델에만 적용됩니다.
+
+### 로컬 반복 실행
+
+Python Playwright와 Chromium이 필요합니다. 프로젝트 루트에서 다음 명령으로 외부 전송 없이 첫 검토 자료를 생성합니다. 새 출력 폴더를 사용하세요.
+
+    python review_loop.py reference.jpg --project skills/vislab-modeling/assets/clock.json --out runs/clock
+
+Codex CLI를 설치하고 인증한 환경에서만 다음 옵션을 사용합니다. 목표 사진, 렌더와 부품 요약이 구성된 Codex 서비스로 전송되며 사용량이 발생할 수 있습니다. 입력 파일은 유지하고 매회 별도 프로젝트를 저장합니다.
+
+    python review_loop.py reference.jpg --project skills/vislab-modeling/assets/clock.json --out runs/review --codex --rounds 3
+
+각 회차에 한 변경만 적용합니다. 검토 통과, 직접 수정 필요, 같은 제안 반복, 설정 횟수 도달 시 멈춥니다. 최종 선택은 각 폴더의 3-material.jpg와 project.json을 함께 비교하세요.
+
+### 성능과 한계
+
+웹 빌드는 모델 포맷 변환, 입체 연산, ZIP 모듈과 표면 텍스처를 필요할 때 요청합니다. 정적 장면은 그리기 요청을 중단합니다. 60fps를 목표로 하며 조작이 느릴 때만 렌더 배율을 90%, 80%로 낮춘 뒤 입력이 끝나면 복원합니다. 기기 픽셀 비율 상한은 2입니다. 대형 메시의 연산과 파일 인코딩에는 대기 시간이 생길 수 있습니다.
+
+python perf.py는 로컬 웹 빌드의 연속 회전 중 화면 렌더 빈도와 최소 너비를 측정합니다. python review_test.py는 고정된 검토 응답으로 반복 실행 경로를 확인하며 실서비스를 호출하지 않습니다. 웹소스는 HTTP로 열거나 offline/index.html을 실행하세요.
+
+[공개 재질 출처와 라이선스](MATERIALS.md)
 
 ## 첫 모델 만들기
 
@@ -41,4 +74,4 @@ Python Playwright와 Chromium을 설치한 뒤 저장소 루트에서 python smo
 
 ![정문 예제](cover.png)
 
-자체 코드와 Three.js, three-bvh-csg, three-mesh-bvh는 MIT 라이선스로 배포합니다. 생성한 HTML에 각 라이선스 문구가 포함됩니다.
+자체 코드와 Three.js, three-bvh-csg, three-mesh-bvh와 fflate는 MIT 라이선스로 배포합니다. 생성한 HTML에 각 라이선스 문구가 포함됩니다.

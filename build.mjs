@@ -1,33 +1,64 @@
 import { build } from "esbuild";
 import fs from "node:fs";
-for (const [entry, template, out] of [
+const licenses = [
+  "THREE-LICENSE.txt",
+  "node_modules/fflate/LICENSE",
+  "node_modules/three-bvh-csg/LICENSE",
+  "node_modules/three-mesh-bvh/LICENSE",
+]
+  .map((f) => fs.readFileSync(f, "utf8"))
+  .join("\n");
+const base = { bundle: true, minify: true, legalComments: "inline" };
+const entries = [
   ["studio", "studio", "index"],
   ["main", "page", "campus"],
-]) {
-  const b = await build({
-    entryPoints: [entry + ".js"],
-    bundle: true,
-    minify: true,
-    write: false,
-    legalComments: "inline",
-  });
+];
+fs.mkdirSync("offline", { recursive: true });
+const web = await build({
+  ...base,
+  entryPoints: ["studio.js", "main.js"],
+  splitting: true,
+  format: "esm",
+  outdir: "web",
+  metafile: true,
+  entryNames: "[name]-[hash]",
+  chunkNames: "lib-[hash]",
+  loader: { ".jpg": "file", ".hdr": "file" },
+  assetNames: "[name]-[hash]",
+});
+fs.writeFileSync("web/NOTICE.txt", licenses);
+for (const [entry, template, out] of entries) {
+  const html = fs.readFileSync(template + ".html", "utf8");
+  const script = Object.entries(web.metafile.outputs).find(
+    ([path, info]) => info.entryPoint === entry + ".js",
+  )[0];
   fs.writeFileSync(
     out + ".html",
-    fs
-      .readFileSync(template + ".html", "utf8")
-      .replace(
-        "__JS__",
-        () =>
-          b.outputFiles[0].text +
-          "\n/*" +
-          [
-            "THREE-LICENSE.txt",
-            "node_modules/three-bvh-csg/LICENSE",
-            "node_modules/three-mesh-bvh/LICENSE",
-          ]
-            .map((f) => fs.readFileSync(f, "utf8"))
-            .join("\n") +
-          "*/",
-      ),
+    html.replace(
+      /<script>\s*__JS__;?\s*<\/script>/,
+      () =>
+        '<script>if(location.protocol==="file:")location.replace("offline/' +
+        out +
+        '.html"+location.search)</script><script type="module" src="./' +
+        script +
+        '"></script>\n<!-- web/NOTICE.txt -->',
+    ),
+  );
+  const b = await build({
+    ...base,
+    entryPoints: [entry + ".js"],
+    write: false,
+    loader: { ".jpg": "dataurl", ".hdr": "dataurl" },
+  });
+  fs.writeFileSync(
+    "offline/" + out + ".html",
+    html.replace(
+      "__JS__",
+      () => b.outputFiles[0].text + "\n/*" + licenses + "*/",
+    ),
   );
 }
+fs.writeFileSync(
+  "buildFiles.json",
+  JSON.stringify([...Object.keys(web.metafile.outputs), "web/NOTICE.txt"]),
+);

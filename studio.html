@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>VisLab Studio · 3D 모델링</title>
+  /><link rel="icon" href="data:,"/><title>VisLab Studio · 3D 모델링</title>
   <style>
     * {
       box-sizing: border-box;
@@ -274,6 +274,18 @@
         font-size: 17px;
       }
     }
+    #refButtons button,
+    #advice button {
+      width: 100%;
+      margin-top: 5px;
+    }
+    #advice {
+      overflow-wrap: anywhere;
+    }
+    #reviewStatus {
+      display: block;
+      margin-top: 6px;
+    }
   </style>
   <header>
     <strong><b>◈</b> VisLab <small>Studio</small></strong>
@@ -301,6 +313,19 @@
   </header>
   <main>
     <aside>
+      <h3>사진 비교</h3>
+      <select class="full" id="phase" aria-label="검토 단계">
+        <option>1 · 형태</option>
+        <option>2 · 조명</option>
+        <option selected>3 · 재질</option>
+      </select>
+      <div id="refButtons"></div>
+      <button class="full" id="pack">검토 ZIP 저장</button
+      ><button class="full" id="reviewLoad">AI 의견 열기</button
+      ><input id="reviewFile" type="file" accept=".json" hidden />
+      <small id="reviewStatus">목표 사진을 고르고 구도를 맞추세요.</small>
+      <div id="advice"></div>
+      <hr />
       <h3>기본 도형</h3>
       <div id="add" class="grid"></div>
       <button class="full" id="sketch">＋ 단면 그리기</button>

@@ -9,7 +9,7 @@ with sync_playwright() as p, TemporaryDirectory() as folder:
  t.on('pageerror',lambda e: errors.append(str(e)))
  t.on('console',lambda msg: print(msg.text[:200]) if msg.type=='error' else None)
  t.set_default_timeout(30000)
- t.goto(Path('index.html').resolve().as_uri())
+ t.goto(os.getenv('VISLAB_URL') or Path('offline/index.html').resolve().as_uri())
  t.wait_for_selector('#objects button')
  t.wait_for_timeout(400)
  t.screenshot(path='studio.jpg',quality=94)
@@ -23,7 +23,7 @@ with sync_playwright() as p, TemporaryDirectory() as folder:
   t.evaluate("document.getElementById('toast').textContent=''")
   t.set_input_files('#file',f)
   t.wait_for_function("document.getElementById('toast').textContent.includes('완료')")
- def count(n):assert t.locator('#objects button').count()==n
+ def count(n):t.wait_for_function("n=>document.querySelectorAll('#objects button').length===n",arg=n,timeout=8000)
  count(8)
  for ext in ['PNG','STL','OBJ','GLB']:
   t.select_option('#format',ext)
