@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>VisLab · 사진에서 3D까지</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1500px;
+        padding: 0 4vw;
+        background: #f6f6f0;
+        color: #14362e;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        word-break: keep-all;
+      }
+      header,
+      nav,
+      section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 1px solid #b6c9bf;
+        justify-content: space-between;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      b {
+        font-size: 20px;
+      }
+      h1 {
+        font-size: clamp(27px, 3.2vw, 48px);
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+        margin: 26px 0 10px;
+      }
+      p {
+        margin: 4px 0 18px;
+      }
+      button {
+        background: none;
+        border-radius: 24px;
+        cursor: pointer;
+        border: 1px solid #a7b5ac;
+        padding: 9px 17px;
+        font: inherit;
+        font-weight: 650;
+        color: inherit;
+      }
+      button[aria-pressed="true"] {
+        background: #123b31;
+        color: white;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+        margin: 16px 0;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 5px 0;
+      }
+      .frame {
+        background: #dce4df;
+        border-radius: 12px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        height: min(44vh, 460px);
+      }
+      img,
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        min-width: 0;
+        min-height: 0;
+      }
+      canvas {
+        cursor: grab;
+        touch-action: none;
+      }
+      .frame > * {
+        grid-area: 1/1;
+      }
+      .frame {
+        grid-template: 100%/100%;
+      }
+      section {
+        justify-content: space-between;
+        padding: 12px 0;
+        border-block: 1px solid #c4cdc4;
+        font-size: 14px;
+      }
+      article {
+        margin: 18px 0;
+        max-width: 970px;
+      }
+      footer {
+        margin: 12px 0 30px;
+        font-size: 13px;
+        color: #456059;
+      }
+      body.capture {
+        padding: 0;
+        max-width: none;
+      }
+      body.capture > *:not(canvas) {
+        display: none;
+      }
+      body.capture canvas {
+        width: 100vw;
+        height: 100vh;
+      }
+      @media (max-width: 760px) {
+        body {
+          font-size: 14px;
+        }
+        button {
+          padding: 7px 11px;
+        }
+        main {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+        }
+        .frame {
+          height: 24vh;
+        }
+        figure:last-child {
+          grid-column: span 2;
+        }
+        figure:last-child .frame {
+          height: 34vh;
+        }
+        figcaption {
+          font-size: 12px;
+        }
+        header {
+          padding: 12px 0;
+        }
+        h1 {
+          margin-top: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>◈ VisLab　 /　 3D Review</b
+      ><a href="skill.html" id="back">서울대 정문 사례 ↗</a>
+    </header>
+    <h1>사진 한 장으로 어디까지 고칠 수 있을까?</h1>
+    <p>
+      실제 사진 옆에 같은 시점에서 본 첫 모델과 수정 모델을 놓았습니다. 3D
+      모델을 드래그해 다른 각도에서도 살펴보세요.
+    </p>
+    <nav>
+      <button id="tower">01　첨성대</button
+      ><button id="cone">02　안전콘</button>
+    </nav>
+    <main>
+      <figure>
+        <figcaption>참고 사진</figcaption>
+        <div class="frame"><img id="photo" alt="참고 사진" /></div>
+      </figure>
+      <figure>
+        <figcaption>첫 모델</figcaption>
+        <div class="frame" id="left"></div>
+      </figure>
+      <figure>
+        <figcaption>수정 모델 · 드래그로 회전</figcaption>
+        <div class="frame" id="right"></div>
+      </figure>
+    </main>
+    <section>
+      <nav>
+        <button id="home">사진 시점</button><button id="other">옆면</button>
+      </nav>
+      <span id="metric"></span>
+    </section>
+    <article id="notes"></article>
+    <footer id="credits"></footer>
+    <script>if(location.protocol==="file:")location.replace("offline/examples.html"+location.search)</script><script type="module" src="./web/trials-G7XBC4MQ.js"></script>
+<!-- web/NOTICE.txt -->
+  </body>
+</html>

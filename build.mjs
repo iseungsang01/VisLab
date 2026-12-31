@@ -11,12 +11,13 @@ const licenses = [
 const base = { bundle: true, minify: true, legalComments: "inline" };
 const entries = [
   ["studio", "studio", "index"],
+  ["trials", "trial-page", "examples"],
   ["main", "page", "campus"],
 ];
 fs.mkdirSync("offline", { recursive: true });
 const web = await build({
   ...base,
-  entryPoints: ["studio.js", "main.js"],
+  entryPoints: ["studio.js", "main.js", "trials.js"],
   splitting: true,
   format: "esm",
   outdir: "web",
