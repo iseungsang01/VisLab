@@ -1,0 +1,16 @@
+{
+  "crowd": 4,
+  "treeLight": 0.39,
+  "farTreeLight": 0.25,
+  "steelRough": 0.74,
+  "steelMetal": 0.36,
+  "sky": 1.42,
+  "exposure": 1.04,
+  "fill": 0.54,
+  "carZ": -3,
+  "lampZ": -13,
+  "columnWidth": 0.86,
+  "busZ": 11.2,
+  "pineZ": 30,
+  "step": 10.75
+}

@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><link rel="icon" href="data:,"/><title>VisLab · 관악캠퍼스</title
+  /><link rel="icon" href="data:," /><title>VisLab · 관악캠퍼스</title
   ><style>
     * {
       box-sizing: border-box;
@@ -115,6 +115,111 @@
         font-size: 11px;
       }
     }
+
+    #tour {
+      position: absolute;
+      z-index: 3;
+      left: 3%;
+      bottom: 22px;
+      width: min(340px, 93%);
+      background: #112d2cf2;
+      color: white;
+      padding: 12px 15px;
+      border-radius: 18px;
+      box-shadow: 0 4px 18px #10272736;
+    }
+    #tour div {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #tour button,
+    #tour select {
+      background: #ffffff16;
+      color: white;
+      border: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    #tour #play {
+      background: #c6ef9c;
+      color: #142c2b;
+    }
+    #tour option {
+      color: #173936;
+    }
+    #tour input {
+      width: 100%;
+      accent-color: #c6ef9c;
+      margin: 9px 0;
+    }
+    #mapStrip {
+      width: 110px;
+      position: absolute;
+      bottom: calc(100% + 9px);
+      left: 0;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    #tour:not([hidden]) ~ aside {
+      max-width: calc(94% - 360px);
+    }
+    @media (max-width: 920px) {
+      #tour {
+        bottom: 12px;
+      }
+      #tour:not([hidden]) ~ aside {
+        top: 8px;
+        bottom: auto;
+        max-width: 94%;
+      }
+      #mapStrip {
+        width: 76px;
+      }
+      #tour button {
+        padding: 6px;
+      }
+    }
+    @media (max-width: 760px) {
+      #tour:not([hidden]) ~ aside {
+        flex-wrap: nowrap;
+        overflow: auto;
+        width: 94%;
+        padding: 2px;
+        gap: 2px;
+        white-space: nowrap;
+      }
+      #tour:not([hidden]) ~ aside button {
+        padding: 6px;
+        font-size: 11px;
+      }
+    }
+    #trail {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #labels button {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #1768c3;
+      color: white;
+      border-radius: 50%;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      border: 2px solid white;
+      font-size: 12px;
+    }
+    #labels button:hover,
+    #labels button:focus-visible {
+      background: #123c72;
+      z-index: 2;
+    }
   </style>
   <header>
     <strong>◈ VisLab</strong><small>서울대학교 관악캠퍼스 · 3D</small>
@@ -122,6 +227,44 @@
   </header>
   <div id="stage">
     <div id="labels"></div>
+    <div id="tour" hidden>
+      <svg
+        id="mapStrip"
+        viewBox="0 0 112 150"
+        aria-label="정문 일대 이동 경로 약도"
+      >
+        <rect width="112" height="150" fill="#d8e7cf" />
+        <path d="M12 14H76V137H12Z" fill="#fffaf0" />
+        <path d="M88 0V150" stroke="#fff" stroke-width="21" />
+        <path d="M88 33V117" stroke="#187b6d" stroke-width="4" />
+        <path d="M23 61H64V69H23Z" fill="#867961" />
+        <text x="28" y="86" font-size="13" fill="#24433e">정문</text>
+        <path
+          d="M88 33v84"
+          stroke="#193533"
+          stroke-width="8"
+          stroke-linecap="round"
+          stroke-dasharray="0 28"
+        />
+        <g id="pin">
+          <path d="M0 0L-27 -12V12Z" fill="#1b76d586" />
+          <circle r="6" fill="#1971de" stroke="white" stroke-width="2" />
+        </g>
+      </svg>
+      <div>
+        <b>정문 앞길</b><span id="distanceText"></span
+        ><select id="speed" aria-label="이동 속도">
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option></select
+        ><button id="aim">정문 보기</button>
+      </div>
+      <input type="range" id="distance" aria-label="경로 위치" />
+      <div>
+        <button id="prev">← 이전</button><button id="play">자동 이동</button
+        ><button id="next">다음 →</button>
+      </div>
+    </div>
     <aside>
       <button id="light">햇빛 방향</button><button id="reset">시점 복원</button
       ><button id="photo">사진 저장 ↓</button>
@@ -129,7 +272,8 @@
   </div>
   <footer>
     <h2 id="place"></h2>
-    드래그로 회전 · 스크롤로 확대<small
+    <span id="help">드래그로 회전 · 스크롤로 확대</span
+    ><small
       >정문 일대 개념도 · 위치와 치수는 근사치입니다.　<a
         href="https://map.kakao.com/?q=서울대학교%20관악캠퍼스%20정문"
         target="_blank"

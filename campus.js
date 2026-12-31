@@ -1,8 +1,9 @@
+import defaults from "./scene-defaults.json";
 import { surface } from "./surfaces.js";
 import * as T from "three";
 export const stops = [
   ["정문 광장", -16, 36, 46, 0, 6, 0],
-  ["캠퍼스 조감도", 15, 151, 69, -22, 0, -35],
+  ["캠퍼스 조감도", 15, 176, 97, -22, 0, -26],
   ["미술관", -23, 22, 29, -48, 6, -9],
   ["운동장", -6, 56, -34, -48, 0, -80],
 ];
@@ -43,7 +44,7 @@ function partition(scene, source) {
   }
   source.dispose();
 }
-export function campus(scene) {
+export function campus(scene, tuning = defaults) {
   let seed = 49;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cube = new T.BoxGeometry(),
@@ -94,7 +95,7 @@ export function campus(scene) {
             (-s * Math.PI) / 4,
           );
       }
-      box(steel, 10, 9.6, z, 0.86, 19.2, 0.79);
+      box(steel, 10, 9.6, z, tuning.columnWidth, 19.2, 0.79);
       box(steel, 9.12, 19.18, z, 2.94, 1.02, 1.04);
       for (let y of [14.3, 16.45]) box(steel, 11.12, y, z, 1.7, 0.92, 1.04);
       for (let i = 1; i < 19; i++) box(0xb0b1ac, 10, i, z, 0.87, 0.01, 0.8);
@@ -239,7 +240,9 @@ export function campus(scene) {
           mesh.setMatrixAt(k, o.matrix);
           mesh.setColorAt(
             k++,
-            new T.Color().setScalar((near ? 0.81 : 0.36) + rand() * 0.25),
+            new T.Color().setScalar(
+              (near ? tuning.treeLight : tuning.farTreeLight) + rand() * 0.25,
+            ),
           );
         }
       }
@@ -393,7 +396,7 @@ export function campus(scene) {
     box(0x445263, x, 1.24, z, 2.5, 0.48, 1.66);
     box(stone, x, 1.53, z, 2, 0.13, 1.62);
   }
-  for (let z of [-26, -13, 6, 23])
+  for (let z of [-26, tuning.lampZ, 6, 23])
     for (let x of [-16, 16]) {
       obj(cyl, slate, x, 3.42, z, 0.09, 6.84, 0.09);
       box(slate, x, 6.84, z, 0.23, 0.11, 1.65);
@@ -452,8 +455,115 @@ export function campus(scene) {
     }
   }
   sedan(14.7, -21, 0x2a3438);
-  sedan(20, .55, 0x69737a);
-  sedan(14.6, 15, 0xe5e5e3);
+  sedan(20, tuning.carZ, 0x69737a);
+
+  function coach(x, z) {
+    const body = 0xe4e6e4,
+      glass = 0x172833;
+    obj(paint, body, x, 1.09, z, 2.38, 1.47, 10.6);
+    obj(pane, glass, x, 2.42, z, 2.39, 1.22, 10.52);
+    obj(paint, body, x, 3.14, z, 2.38, 0.22, 10.58);
+    obj(paint, 0xb8c3c5, x, 3.31, z - 1, 1.78, 0.15, 4.1);
+    obj(pane, glass, x, 1.88, z + 5.29, 2.24, 2.09, 0.09);
+    for (let s of [-1, 1]) {
+      for (let i = -4; i <= 4; i++)
+        box(0x384856, x + s * 1.197, 2.4, z + i * 1.11, 0.02, 1.25, 0.048);
+      for (let i = -3; i <= 3; i++)
+        box(0xb5bfbe, x + s * 1.195, 1, z + i * 1.08, 0.018, 1.17, 0.014);
+      for (let i of [-3.16, 3.24]) {
+        obj(
+          tire,
+          0x1c2228,
+          x + s * 1.11,
+          0.54,
+          z + i,
+          0.5,
+          0.29,
+          0.5,
+          0,
+          0,
+          Math.PI / 2,
+        );
+        obj(
+          tire,
+          0x889298,
+          x + s * 1.267,
+          0.54,
+          z + i,
+          0.31,
+          0.02,
+          0.31,
+          0,
+          0,
+          Math.PI / 2,
+        );
+        obj(
+          tire,
+          0x42494d,
+          x + s * 1.285,
+          0.54,
+          z + i,
+          0.13,
+          0.025,
+          0.13,
+          0,
+          0,
+          Math.PI / 2,
+        );
+      }
+      box(0x266480, x + s * 1.2, 1.4, z, 0.03, 0.09, 10.58);
+      box(0xbb3135, x + s * 0.98, 1.05, z - 5.31, 0.21, 0.75, 0.04);
+      box(0xe5dfbe, x + s * 0.83, 0.65, z + 5.32, 0.51, 0.14, 0.05);
+      box(glass, x + s * 1.34, 2.38, z + 4.95, 0.11, 0.39, 0.28);
+      box(glass, x + s * 1.24, 2.61, z + 4.95, 0.32, 0.05, 0.07);
+    }
+  }
+  coach(20.3, tuning.busZ);
+  coach(-9, 28);
+  for (let j = 0; j < 11; j++)
+    box(0xf7f4e8, 19.25 + j * 0.59, 0.048, 21, 0.34, 0.016, 3.1);
+  const pine = tuning.pineZ;
+  obj(cyl, 0x563c32, 12, 2.45, pine, 0.29, 5, 0.29, 0, 0, 0.12);
+  for (let k = 0; k < 14; k++) {
+    const a = k * 2.4,
+      d = 1 + (1.75 * (k % 5)) / 4,
+      h = 4.2 + k * 0.17;
+    const dx = d * Math.cos(a),
+      dz = d * Math.sin(a);
+    const delta = new T.Vector3(dx, h - 3.3, dz);
+    const rot = new T.Euler().setFromQuaternion(
+      new T.Quaternion().setFromUnitVectors(
+        new T.Vector3(0, 1, 0),
+        delta.clone().normalize(),
+      ),
+    );
+    obj(
+      cyl,
+      0x493832,
+      11.85 + dx / 2,
+      3.3 + (h - 3.3) / 2,
+      pine + dz / 2,
+      0.112,
+      delta.length(),
+      0.112,
+      rot.x,
+      rot.y,
+      rot.z,
+    );
+    for (let q = 0; q < 15; q++) {
+      const angle = q * 2.4;
+      obj(
+        ball,
+        [0x26452c, 0x395631, 0x526932][q % 3],
+        11.85 + dx + Math.cos(angle) * 0.95,
+        h + 0.2 * Math.sin(q),
+        pine + dz + Math.sin(angle) * 0.86,
+        0.92,
+        0.37,
+        0.81,
+      );
+    }
+  }
   function pedestrian(x, z, i) {
     const angle = rand() * Math.PI * 2,
       h = 0.89 + rand() * 0.17,
@@ -514,7 +624,7 @@ export function campus(scene) {
     part(0x29201c, 0, 1.633, -0.024, 0.13, 0.13, 0.13);
     if (i % 3 === 0) part(0x242327, 0, 1.113, -0.154, 0.183, 0.267, 0.094);
   }
-  for (let i = 0; i < 54; i++) {
+  for (let i = 0; i < tuning.crowd; i++) {
     const x = rand() * 16 - 15,
       z = rand() * 55 - 28;
     if (Math.abs(z) < 3 && x < -8) continue;
@@ -526,8 +636,8 @@ export function campus(scene) {
       g === metal
         ? new T.MeshStandardMaterial({
             ...surface("Metal009"),
-            roughness: 0.74,
-            metalness: 0.36,
+            roughness: tuning.steelRough,
+            metalness: tuning.steelMetal,
           })
         : g === paint || g === pane
           ? new T.MeshPhysicalMaterial({ roughness: 0.19, clearcoat: 0.85 })

@@ -1,12 +1,32 @@
-# VisLab Studio 2.1
+# VisLab Studio 2.2
 
 브라우저에서 부품을 만들고 배치하는 Three.js 기반 3D 편집기입니다. WebGL 2를 지원하는 브라우저에서 [offline/index.html](offline/index.html)을 내려받아 열면 오프라인으로 작동합니다.
 
 ![작업등 편집 화면](studio.jpg)
 
-## 2.1 사진을 보고 고치는 방법
+## 정문 앞길 따라 걷기
 
-[편집기 실행](https://iseungsang01.github.io/VisLab/) · [정문 지상 시점](https://iseungsang01.github.io/VisLab/campus.html?cam=hero) · [오프라인 패키지](https://github.com/iseungsang01/VisLab/releases/tag/v2.1.0)
+[자동 이동 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=walk&play=1) · [조감도에서 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=away)
+
+![정문 앞길](tour-screen.jpg)
+
+조감도의 파란 번호를 누르면 한 3D 장면 안에서 눈높이 시점으로 바뀝니다. 자동 이동 중에도 드래그로 주위를 둘러볼 수 있습니다. 정문 보기로 시선을 돌리고 휠, 위치 슬라이더, 이전·다음 버튼으로 구간을 이동하세요. 링크에 cam=walk&station=3을 지정하면 세 번째 위치에서 출발합니다.
+
+이 구간은 서울대 정문 옆의 네 관찰 지점을 수동으로 정렬한 직선 모형입니다. 좌표와 이동 속도는 모형 내부 단위이며 실제 지리 좌표가 아닙니다. 카카오맵 로드뷰 사진을 공개본에 포함하지 않습니다.
+
+### 실제 AI 반복 검토
+
+[실행 기록](route-evaluation.json)의 번호는 0부터 시작합니다. 기준 모델과 수정안 두 개에 같은 장면 설정을 적용하여 네 지점을 매번 다시 렌더링했습니다. Codex의 첫 제안은 차량과 나무의 배치를 바꿨습니다. 두 번째 제안은 후반 두 지점의 버스 가림을 줄였지만 앞쪽 시야를 악화시켜 기각됐습니다. 공개본은 1번 수정안을 사용합니다. 이 판정은 시각적 의견입니다.
+
+재현하려면 1280×800 JPEG 사진 네 장을 이동 순서대로 0.jpg부터 3.jpg까지 준비하세요. Python Playwright, Chromium, 로그인된 Codex CLI가 필요합니다. 아래 명령은 사진과 렌더, 설정 값을 Codex 서비스로 전송합니다. 전송 권한이 있는 사진만 사용하세요. rounds 2이면 최초 검토 포함 최대 세 번 호출됩니다.
+
+    python gate_review.py ./my-targets --out ./runs/check-01 --rounds 2 --codex
+
+출력 폴더의 best.json은 채택한 설정입니다. 검토 후 scene-defaults.json에 반영하고 npm run build로 다시 빌드합니다. 이 스크립트는 정문 모형의 한정된 배치·조명·재질 값만 조정합니다. 새로운 도로나 건물을 생성하지 않습니다. python route_test.py는 조감도 지점 선택, 걷기, 자동 재생과 멈춤을 검사합니다.
+
+## 사진을 보고 고치는 방법
+
+[편집기 실행](https://iseungsang01.github.io/VisLab/) · [정문 지상 시점](https://iseungsang01.github.io/VisLab/campus.html?cam=hero) · [오프라인 패키지](https://github.com/iseungsang01/VisLab/releases/tag/v2.2.0)
 
 ![정문 지상 시점](street.jpg)
 
