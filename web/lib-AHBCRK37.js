@@ -1,0 +1,6 @@
+import{A as i,Ca as A,R as o,T as g,V as R,Va as W,f as e,ma as r}from"./lib-YVNDL2UV.js";var Y="./oak-Q6P5JITQ.webp";var d="./ash-2UU33LMG.webp";var N="./wide-UB7RHGOT.webp";var J="./high-MN7XRCSF.webp";var w="./evergreen-GC6DUSHL.webp";var x="./bush-VCANKPMJ.webp";function t5(Q,L,n,a){let k=new W,I=[Y,d,N,J,w,x],_=new A(1,1),X=[],U=new o;return{bush:I.map((t,z)=>{let T;X.push(new Promise(j=>T=j));let p=k.load(t.startsWith("data:")?t:new URL("web/"+t,document.baseURI).href,()=>{T(),n()},void 0,()=>T());p.colorSpace=i;let C=L.filter(j=>j[3]===z);if(!C.length)return p;let V=new R({map:p,side:e,alphaTest:.31});V.onBeforeCompile=j=>{j.vertexShader=j.vertexShader.replace("#include <project_vertex>",`
+ vec4 center=modelViewMatrix*instanceMatrix[3];
+ vec3 up=normalize(modelViewMatrix[1].xyz);
+ vec3 tangent=normalize(cross(up,vec3(0.,0.,1.)));
+ vec4 mvPosition=center+vec4(tangent*position.x*instanceMatrix[0].x+up*position.y*instanceMatrix[1].y,0.);
+ gl_Position=projectionMatrix*mvPosition;`)};let P=new r(_,V,C.length);return C.forEach(([j,c,Z,B,G=1,S=1,s=0],$)=>{U.position.set(j,s+Z*.495,c),U.scale.set(Z*G,Z,1),U.updateMatrix(),P.setMatrixAt($,U.matrix),P.setColorAt($,new g().setScalar(S))}),P.castShadow=!0,a?a(Q,P):Q.add(P),p}).at(-1),ready:Promise.all(X)}}export{t5 as a};

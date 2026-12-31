@@ -88,20 +88,24 @@ sun.position.set(41, 58, 25);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
   left: -44,
-  right: 44,
-  top: 44,
+  right: 73,
+  top: 68,
   bottom: -44,
-  far: 170,
+  far: 210,
 });
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(3072, 3072);
 sun.shadow.normalBias = 0.022;
 sun.shadow.bias = -0.00008;
 scene.add(sun);
 
+scene.userData.treesReady.then(() => {
+  r.shadowMap.needsUpdate = true;
+  invalidate();
+});
 let active = 6,
   dirty = false;
 stops.push(["지상 시점", 25.63, 1.93, -11.25, 0, 11.8, -2.77]);
-stops.push(["정면", 1, 2.1, -30, 0, 9, 0]);
+stops.push(["정면", 1, 2.1, 30, 1, 9, 0]);
 stops.push(["자유 이동", ...stops[4].slice(1)]);
 let tour;
 function go(i) {
@@ -149,7 +153,7 @@ stops.forEach(([s], i) => {
 const labels = [
   ["정문", 0, 12, 0],
   ["미술관", -48, 15, -9],
-  ["정문 주차장", -11, 2, -75],
+  ["정문 주차장", -12, 2, -89],
   ["운동장", -48, 2, -80],
 ].map(([s, x, y, z]) => {
   let el = document.createElement("span");
@@ -271,7 +275,7 @@ window.__worldTaste = {
     quality();
     draw();
   },
-  ready: Promise.all([skyReady, texturesReady()]),
+  ready: Promise.all([skyReady, texturesReady(), scene.userData.treesReady]),
   cameras: Object.keys(shots),
   setCamera(name) {
     go(shots[name]);

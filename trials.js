@@ -353,6 +353,7 @@ function setup(holder, stage) {
     renderer.render(scene, camera);
   }
   return {
+    ready: park?.userData.ready,
     draw,
     controls,
     camera,
@@ -378,6 +379,7 @@ const active = setup(
   capture ? document.body : $("right"),
   capture ? Number(params.get("stage") ?? 2) : 2,
 );
+window.__worldTaste = { ready: active.ready };
 let first = null;
 function sync() {
   if (first && !$("left").hidden) {

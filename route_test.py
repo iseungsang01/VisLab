@@ -17,7 +17,7 @@ with sync_playwright() as p:
     def eye():
         return list(map(float,t.locator('canvas').first.get_attribute('data-eye').split(',')))
     load('')
-    assert eye()==[1,-29]
+    assert eye()==[1,29]
     assert not t.locator('#play,#speed,#distance,#next,#prev,#mapStrip').count()
     if len(sys.argv)==1:t.screenshot(path='tour-screen.jpg',quality=94)
     t.keyboard.down('w')
@@ -33,7 +33,7 @@ with sync_playwright() as p:
        return {renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),fps:Math.round(10000*(f.length-1)/(f.at(-1)-f[0]))/10,frames:f.length,startWidth,low}
     }"""),flush=True)
     t.keyboard.up('w')
-    assert eye()[1]>-23
+    assert eye()[1]<23
     end=eye()
     t.wait_for_timeout(200)
     assert eye()==end
@@ -46,10 +46,10 @@ with sync_playwright() as p:
         t.wait_for_timeout(100)
         assert eye()==end
         return [v-u for u,v in zip(start,end)]
-    assert move('w')[1]>.3
-    assert move('s')[1]<-.3
-    assert move('a')[0]>.3
-    assert move('d')[0]<-.3
+    assert move('w')[1]<-.3
+    assert move('s')[1]>.3
+    assert move('a')[0]<-.3
+    assert move('d')[0]>.3
     t.keyboard.down('Shift')
     t.keyboard.down('a')
     start=eye()
@@ -58,16 +58,16 @@ with sync_playwright() as p:
     t.keyboard.up('w')
     t.keyboard.up('a')
     t.keyboard.up('Shift')
-    assert eye()[0]>start[0]+.55 and eye()[1]>start[1]+.55
+    assert eye()[0]<start[0]-.55 and eye()[1]<start[1]-.55
     load('?cam=away')
     if len(sys.argv)==1:t.screenshot(path='map.jpg',quality=94)
     move('w')
-    assert eye()[1]>-28.9
+    assert eye()[1]<28.9
     assert t.locator('#tour').evaluate('el=>!el.hidden')
     load('?cam=walk&play=1')
-    assert eye()==[1,-29]
+    assert eye()==[1,29]
     t.wait_for_timeout(360)
-    assert eye()==[1,-29]
+    assert eye()==[1,29]
     load('?cam=walk&view=road')
     if len(sys.argv)==1:t.screenshot(path='road-view.jpg',quality=94)
     assert move('w')[1]<-.3
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     t.mouse.up()
     end=eye()
     t.wait_for_timeout(150)
-    assert end[1]>-28.73 and eye()==end
+    assert end[1]<28.73 and eye()==end
     print("Mobile joystick",end)
     assert not errors,errors
     browser.close()

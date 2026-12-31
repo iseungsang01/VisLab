@@ -1,6 +1,6 @@
-# VisLab 3D Review · 2.6
+# VisLab 3D Review · 2.7
 
-[경주 첨성대 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.6.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
+[경주 첨성대 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.7.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
 
 [vislab-3d-review](skills/vislab-3d-review/SKILL.md)는 사용자 사진과 편집 가능한 3D 장면을 비교하고 수정 결과를 다시 확인하는 Codex 스킬입니다. ZIP에서 풀어낸 vislab-3d-review 폴더를 ~/.codex/skills/ 아래에 복사하고 새 세션에서 프로젝트와 참고 사진을 준비합니다.
 
@@ -12,7 +12,7 @@
 
 ![정문 첫 화면](tour-screen.jpg)
 
-정문을 바라보며 시작합니다. WASD로 이동하고 Shift로 빠르게 걷습니다. 드래그로 시선을 돌리며 모바일은 왼쪽 조이스틱을 사용합니다. 이동 범위는 광장과 인접 도로입니다. 실제 지도 좌표와 치수는 추정치입니다.
+샤 글자가 읽히는 광장에서 시작해 W로 정문을 지나갑니다. WASD로 이동하고 Shift로 빠르게 걷습니다. 드래그로 시선을 돌리며 모바일은 왼쪽 조이스틱을 사용합니다. 이동 범위는 광장부터 수경 시설과 갈림길 너머까지입니다. [첨성대 나무 전후](https://iseungsang01.github.io/VisLab/skill.html#trees)에서 나무 표현을 비교할 수 있습니다. 미리 렌더링한 나무가 카메라를 향하므로 근거리에서 가지의 입체감은 제한됩니다. 실제 지도 좌표와 치수는 추정치입니다.
 
 전후 이미지는 v2.3.0과 v2.4.0의 모델을 동일한 검수용 카메라로 촬영했습니다. 근접 촬영은 campus.html?hud=0&inspect=person 에서 person을 bus, doors, car, side로 바꿔 재현합니다. [5511번](https://blog.naver.com/seoul_720/223787821690)과 [아반떼 전면](https://blog.naver.com/ahnee_/223100119119) 및 [측면](https://otl-daegu.tistory.com/37) 사진은 구조를 참고하는 데 사용했습니다. 실제 사진과 지도 타일은 배포하지 않습니다.
 

@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 const licenses = [
   "THREE-LICENSE.txt",
+  "pbr/EZ-TREE-LICENSE.txt",
   "node_modules/fflate/LICENSE",
   "node_modules/three-bvh-csg/LICENSE",
   "node_modules/three-mesh-bvh/LICENSE",
@@ -24,7 +25,7 @@ const web = await build({
   metafile: true,
   entryNames: "[name]-[hash]",
   chunkNames: "lib-[hash]",
-  loader: { ".jpg": "file", ".hdr": "file" },
+  loader: { ".webp": "file", ".jpg": "file", ".hdr": "file" },
   assetNames: "[name]-[hash]",
 });
 fs.writeFileSync("web/NOTICE.txt", licenses);
@@ -49,7 +50,7 @@ for (const [entry, template, out] of entries) {
     ...base,
     entryPoints: [entry + ".js"],
     write: false,
-    loader: { ".jpg": "dataurl", ".hdr": "dataurl" },
+    loader: { ".webp": "dataurl", ".jpg": "dataurl", ".hdr": "dataurl" },
   });
   fs.writeFileSync(
     "offline/" + out + ".html",

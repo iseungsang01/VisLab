@@ -1,3 +1,5 @@
+import { pool, posts, lights, pathTrees } from "./gateway.js";
+import { vehicles } from "./traffic.js";
 import { Vector3, MathUtils } from "three";
 
 // Station coordinates share one local frame. Distances are illustrative.
@@ -14,14 +16,14 @@ export function streetTour({
   const panel = document.getElementById("tour"),
     stick = document.getElementById("stick");
   let enabled = false,
-    position = -29,
+    position = 29,
     x = 1,
     yaw = 0,
     pitch = 0,
     drag = null,
     keyFrame = 0,
     lastKey = 0;
-  const heading = Math.atan2(29, 1),
+  const heading = -Math.PI / 2,
     elevation = 0.24,
     dir = new Vector3();
   let touchX = 0,
@@ -29,10 +31,15 @@ export function streetTour({
     stickId = null;
   const keys = new Set();
   const solids = [
-    [20.3, tuning.busZ, 1.6, 4.65],
-    [-9, 27.36, 1.6, 4.65],
-    [20, tuning.carZ, 1.33, 2.55],
-    [14.7, -21, 1.33, 2.55],
+    [pool.x, pool.z, pool.width / 2 + 0.35, pool.length / 2 + 0.35],
+    ...[...posts, ...lights, ...pathTrees].map(([x, z]) => [x, z, 0.39, 0.39]),
+    [-3, -43, 0.3, 1],
+    [-3, -52, 0.3, 1],
+    [-12, -89, 8.9, 18.4],
+    ...Array.from({ length: 6 }, (_, i) => [5.6, -76 - i * 3.94, 0.55, 0.55]),
+    ...vehicles(tuning).map(([x, z, color]) =>
+      color ? [x, z, 1.33, 2.55] : [x, z, 1.6, 4.65],
+    ),
     [10, 0, 3.15, 2.1],
     [-9.6, 0, 3.05, 2.1],
     [12, tuning.pineZ - 0.36, 2.93, 2.09],
@@ -87,7 +94,7 @@ export function streetTour({
       const nz = MathUtils.clamp(
         position +
           (Math.sin(theta) * forward - Math.cos(theta) * right) * stride,
-        -30,
+        -98,
         30,
       );
       if (!blocked(nx, position)) x = nx;
@@ -204,7 +211,7 @@ export function streetTour({
       controls.enabled = !on;
       if (on) {
         x = 1;
-        position = -29;
+        position = 29;
         yaw = pitch = 0;
         draw();
       }
@@ -219,8 +226,8 @@ export function streetTour({
     // Fixed views for comparing the same photos across revisions.
     station(i) {
       x = 25.63;
-      position = stations[i];
-      yaw = 0.32 - heading;
+      position = i < 4 ? stations[i] : stations[0] - (i - 3) * 8.8;
+      yaw = (i < 4 ? 0.32 : 0.13) - heading;
       pitch = 0.35 - elevation;
       draw();
     },

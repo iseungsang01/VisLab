@@ -269,10 +269,9 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
     box(0xda2424, x, 0.735, z - 2.291, 1.13, 0.032, 0.039);
     box(0xd4d8da, x, 0.497, z - 2.328, 0.484, 0.12, 0.024);
   }
-  car(20, tuning.carZ, 0x47525c);
-  car(14.7, -21, 0xc0bdb8);
-  function bus(x, z, shuttle = false) {
-    const green = shuttle ? 0xdfdfda : 0x329229;
+
+  function bus(x, z) {
+    const green = 0x329229;
     for (const g of [lower, glass, cap])
       obj(g, g === glass ? 0x17252a : green, x, 0, z, 1, 1, 1);
     obj(paint, green, x, 3.2, z - 0.796, 1.87, 0.186, 4.68);
@@ -362,13 +361,6 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
       obj(paint, black, ...p(1.282, 2.124, 4.194), 0.14, 0.54, 0.181);
       obj(paint, 0xab2925, ...p(0.953, 0.877, -4.265), 0.139, 0.642, 0.063);
     }
-    if (shuttle) {
-      for (const side of [-1, 1]) {
-        box(0x277e9c, x + side * 1.159, 0.969, z, 0.019, 0.393, 7.786);
-        box(0x235773, x + side * 1.171, 1.175, z, 0.019, 0.077, 7.786);
-      }
-      return;
-    }
     // A locally drawn route display keeps reference photographs out of the distribution.
     const c = document.createElement("canvas");
     c.width = 512;
@@ -457,7 +449,26 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
     sign.position.set(x, 2.596, z + 4.297);
     scene.add(sign);
   }
-  bus(20.3, tuning.busZ);
-  bus(-9, 27.36, true);
+  for (const [x, z, color] of [...vehicles(tuning), ...parking]) {
+    if (color) car(x, z, color);
+    else bus(x, z);
+  }
   return finishes;
+}
+
+// Render, ground contact and walking collisions share these lane centres.
+export const parking = [
+  [-17.8, -82, 0x536476],
+  [-14.7, -82, 0xb3bcc2],
+  [-8.7, -82, 0x323839],
+  [-15.2, -94, 0x884c46],
+  [-9, -94, 0xcacaca],
+  [-6, -94, 0x67676c],
+];
+export function vehicles(tuning) {
+  return [
+    [20.3, tuning.busZ, null],
+    [20, tuning.carZ, 0x47525c],
+    [20, -22, 0xc0bdb8],
+  ];
 }

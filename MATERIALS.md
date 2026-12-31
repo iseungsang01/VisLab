@@ -15,3 +15,7 @@ The web and offline builds use these CC0 source assets. The texture sets contain
 The camera study uses observations from KakaoMap Roadview and SNU gate records. No photographs or map tiles from these services are bundled. The visual checks followed [world-taste](https://github.com/StarKnightt/world-taste) at d135c01. The test reports and comparison captures containing reference photographs stay local.
 
 - [Grass Ground](https://polyhaven.com/a/grass_ground) — Charlotte Baglioni, Poly Haven (CC0), 512 px diffuse, normal and roughness maps.
+
+## Trees
+
+[EZ Tree 1.1.0](https://www.npmjs.com/package/@dgreenheck/ez-tree/v/1.1.0) by Daniel Greenheck ([MIT](pbr/EZ-TREE-LICENSE.txt)). Pre-rendered foliage in pbr/ (ash, oak, high, wide, bush, evergreen WebP) is used on instanced camera-facing planes.

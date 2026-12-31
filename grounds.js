@@ -1,3 +1,4 @@
+import { grove } from "./vegetation.js";
 import * as T from "three";
 import grassUrl from "./pbr/grass_ground_Diffuse.jpg";
 
@@ -113,9 +114,7 @@ export function grounds(scene, floor, sun, hemi, refresh) {
     0.00025,
   );
   ao.rotation.set(-Math.PI / 2, 0.41, 0, "YXZ");
-  const boxes = [],
-    twigs = [],
-    leaves = [];
+  const boxes = [];
   const temp = new T.Object3D();
   function place(list, x, y, z, w, h, d, color, angle = 0) {
     temp.position.set(x, y, z);
@@ -134,80 +133,36 @@ export function grounds(scene, floor, sun, hemi, refresh) {
     for (const y of [0.025, 0.057])
       place(boxes, x, y, z, 0.077, 0.006, 0.008, 0x735539, a);
   }
-  function branch(a, b, r) {
-    const axis = b.clone().sub(a);
-    temp.position.copy(a).lerp(b, 0.5);
-    temp.quaternion.setFromUnitVectors(
-      new T.Vector3(0, 1, 0),
-      axis.clone().normalize(),
-    );
-    temp.scale.set(r, axis.length(), r);
-    temp.updateMatrix();
-    twigs.push([temp.matrix.clone(), new T.Color(woody)]);
-  }
-  function tree(x, z, h, blossom = false) {
-    const base = new T.Vector3(x, 0, z),
-      fork = base.clone().add(new T.Vector3(0.04 * h, 0.36 * h, 0));
-    branch(base, fork, h * 0.027);
-    for (let j = 0; j < 10; j++) {
-      const a = j * 2.4 + rand(),
-        reach = h * (0.09 + rand() * 0.21),
-        top = fork
-          .clone()
-          .add(
-            new T.Vector3(
-              reach * Math.sin(a),
-              h * (0.23 + 0.23 * rand()),
-              reach * Math.cos(a),
-            ),
-          );
-      branch(fork, top, h * 0.014);
-      for (let k = 0; k < 6; k++) {
-        const scale = h * (0.18 + rand() * 0.16);
-        const col = new T.Color().setHSL(
-          blossom ? 0.965 + rand() * 0.032 : 0.19 + rand() * 0.085,
-          blossom ? 0.53 : 0.47 + rand() * 0.25,
-          blossom ? 0.61 + rand() * 0.18 : 0.12 + rand() * 0.18,
-        );
-        place(
-          leaves,
-          top.x + (rand() - 0.5) * h * 0.21,
-          top.y + (rand() - 0.5) * h * 0.22,
-          top.z + (rand() - 0.5) * h * 0.21,
-          scale,
-          scale * 0.88,
-          1,
-          col,
-        );
-      }
-    }
-  }
-  tree(-0.86, -2.55, 0.77);
-  tree(-1.23, -2.74, 0.67);
-  for (let i = 0; i < 122; i++) {
+  const trees = [
+    [-0.91, -2.65, 0.91, 2, 1.12, 1.5],
+    [-1.39, -2.96, 0.73, 0, 0.98, 1.67],
+    [-0.61, -2.82, 0.57, 3, 0.86, 1.12],
+  ];
+  for (let i = 0; i < 69; i++) {
     const a = i * 2.4,
-      r = 5.4 + rand() * 2.9;
-    tree(r * Math.sin(a), r * Math.cos(a), 0.23 + rand() * 0.44);
-  }
-  for (let i = 0; i < 22; i++) {
-    const a = 0.43 + i * 0.258;
-    tree(3.85 * Math.sin(a), 3.85 * Math.cos(a), 0.184 + rand() * 0.125, true);
-  }
-  for (let i = 0; i < 1500; i++) {
-    const a = i * 2.4,
-      r = 2.48 + rand() * 0.26,
-      h = 0.049 + 0.032 * Math.sin(7 * a) + 0.04 * rand();
-    place(
-      leaves,
+      r = 5.3 + rand() * 3.3;
+    trees.push([
       r * Math.sin(a),
-      h * 0.48,
       r * Math.cos(a),
-      0.19,
-      h,
-      1,
-      new T.Color().setHSL(0.21 + rand() * 0.056, 0.47, 0.16 + rand() * 0.19),
-    );
+      0.28 + rand() * 0.58,
+      i % 5,
+      0.76 + rand() * 0.39,
+      1.03 + rand() * 0.73,
+    ]);
   }
+  for (let i = 0; i < 190; i++) {
+    const a = i * 2.4,
+      r = 2.68 + rand() * 0.26;
+    trees.push([
+      r * Math.sin(a),
+      r * Math.cos(a),
+      0.069 + rand() * 0.1,
+      5,
+      1.54,
+      1.16 + rand() * 0.55,
+    ]);
+  }
+  park.userData.ready = grove(park, trees, refresh).ready;
   function batch(g, m, items, cast) {
     const b = new T.InstancedMesh(g, m, items.length);
     items.forEach(([matrix, color], i) => {
@@ -220,39 +175,6 @@ export function grounds(scene, floor, sun, hemi, refresh) {
     return b;
   }
   batch(new T.BoxGeometry(), new T.MeshLambertMaterial(), boxes, true);
-  batch(
-    new T.CylinderGeometry(0.48, 1, 1, 6),
-    new T.MeshLambertMaterial(),
-    twigs,
-    false,
-  );
-  const crown = document.createElement("canvas");
-  crown.width = crown.height = 192;
-  const brush = crown.getContext("2d");
-  for (let i = 0; i < 3800; i++) {
-    const a = rand() * 6.28,
-      r = rand() ** 0.6 * (80 + 8 * Math.sin(7 * a) + 5 * Math.cos(14 * a)),
-      x = 96 + r * Math.sin(a),
-      y = 96 + r * Math.cos(a);
-    const value = Math.round(68 + (192 - y) * 0.67 + rand() * 60);
-    brush.fillStyle = "rgb(" + value + "," + value + "," + value + ")";
-    brush.fillRect(x, y, 2 + rand() * 5, 2 + rand() * 4);
-  }
-  const map = new T.CanvasTexture(crown);
-  map.colorSpace = T.SRGBColorSpace;
-  const foliage = new T.MeshBasicMaterial({ map, alphaTest: 0.34 });
-  foliage.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace(
-      "#include <project_vertex>",
-      `
- vec4 center=modelViewMatrix*instanceMatrix[3];
- center.xy+=position.xy*vec2(instanceMatrix[0].x,instanceMatrix[1].y);
- vec4 mvPosition=center;
- gl_Position=projectionMatrix*center;`,
-    );
-  };
-  const canopies = batch(new T.PlaneGeometry(), foliage, leaves, false);
-  canopies.frustumCulled = false;
   floor.material.color.setHex(0xe4cfb2);
   floor.material.map.repeat.set(110, 110);
   sun.position.set(-6.3, 7, 4.7);
