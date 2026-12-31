@@ -11,31 +11,26 @@ export function streetTour({
   tuning,
 }) {
   const stations = [0, 1, 2, 3].map((i) => -11.25 + i * stepSize);
-  const el = (id) => document.getElementById(id);
-  const panel = el("tour"),
-    play = el("play"),
-    slider = el("distance");
-  const a = stations[0],
-    b = stations.at(-1);
+  const panel = document.getElementById("tour"),
+    stick = document.getElementById("stick");
   let enabled = false,
-    position = a,
-    run = false,
-    request = 0,
-    then = 0,
+    position = -29,
+    x = 1,
     yaw = 0,
     pitch = 0,
-    drag = null;
-  const heading = Math.atan2(8.48, 25.63),
-    elevation = Math.atan2(9.87, Math.hypot(25.63, 8.48));
-  const dir = new Vector3();
-  let x = 25.63,
-    free = false,
+    drag = null,
     keyFrame = 0,
     lastKey = 0;
+  const heading = Math.atan2(29, 1),
+    elevation = 0.24,
+    dir = new Vector3();
+  let touchX = 0,
+    touchY = 0,
+    stickId = null;
   const keys = new Set();
   const solids = [
-    [20.3, tuning.busZ, 1.6, 5.66],
-    [-9, 28, 1.6, 5.66],
+    [20.3, tuning.busZ, 1.6, 4.65],
+    [-9, 27.36, 1.6, 4.65],
     [20, tuning.carZ, 1.33, 2.55],
     [14.7, -21, 1.33, 2.55],
     [10, 0, 3.15, 2.1],
@@ -53,6 +48,10 @@ export function streetTour({
       ([cx, cz, w, d]) => Math.abs(px - cx) < w && Math.abs(pz - cz) < d,
     );
   function release() {
+    touchX = touchY = 0;
+    stickId = null;
+    drag = null;
+    stick.style.transform = "";
     keys.clear();
     cancelAnimationFrame(keyFrame);
     keyFrame = 0;
@@ -62,21 +61,22 @@ export function streetTour({
     keyFrame = 0;
     if (
       !enabled ||
-      !keys.size ||
+      (!keys.size && !touchX && !touchY) ||
       document.hidden ||
       document.querySelector("dialog[open]")
     )
       return release();
     const dt = lastKey ? Math.min(0.05, (now - lastKey) / 1000) : 0;
     lastKey = now;
-    const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
-    const right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+    const forward =
+      touchY + Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
+    const right = touchX + Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
     const length = Math.hypot(forward, right),
       theta = heading + yaw;
     if (length) {
       const stride =
         (dt * (keys.has("ShiftLeft") || keys.has("ShiftRight") ? 6 : 3.2)) /
-        length;
+        Math.max(1, length);
       const nx = MathUtils.clamp(
         x + (-Math.cos(theta) * forward - Math.sin(theta) * right) * stride,
         -17.7,
@@ -113,23 +113,54 @@ export function streetTour({
     keys.add(e.code);
     if (e.code.startsWith("Shift")) return;
     e.preventDefault();
-    if (!free) {
-      stop();
-      free = true;
-      play.textContent = "경로 복귀";
-    }
     if (e.shiftKey && !keys.has("ShiftRight")) keys.add("ShiftLeft");
-    if (!keyFrame) keyFrame = requestAnimationFrame(walk);
+    start();
   });
+  function start() {
+    if (!keyFrame) keyFrame = requestAnimationFrame(walk);
+  }
+  function idle() {
+    if (!touchX && !touchY && ![...keys].some((k) => k.startsWith("Key"))) {
+      cancelAnimationFrame(keyFrame);
+      lastKey = keyFrame = 0;
+    }
+  }
   window.addEventListener("keyup", (e) => {
     keys.delete(e.code);
-    if (![...keys].some((k) => k.startsWith("Key"))) release();
+    idle();
   });
   window.addEventListener("blur", release);
   document.addEventListener("visibilitychange", release);
-
+  function steer(e) {
+    if (e.pointerId !== stickId) return;
+    const r = panel.getBoundingClientRect(),
+      u = e.clientX - r.left - r.width / 2,
+      v = e.clientY - r.top - r.height / 2;
+    const length = Math.hypot(u, v);
+    touchX = length < 5 ? 0 : u / Math.max(33, length);
+    touchY = length < 5 ? 0 : -v / Math.max(33, length);
+    stick.style.transform =
+      "translate(" + touchX * 33 + "px," + -touchY * 33 + "px)";
+    if (touchX || touchY) start();
+    else idle();
+  }
+  panel.onpointerdown = (e) => {
+    if (stickId !== null) return;
+    stickId = e.pointerId;
+    panel.setPointerCapture(stickId);
+    steer(e);
+  };
+  panel.onpointermove = steer;
+  panel.onlostpointercapture = (e) => {
+    if (e.pointerId === stickId) {
+      touchX = touchY = 0;
+      stickId = null;
+      stick.style.transform = "";
+      idle();
+    }
+  };
   function draw() {
-    camera.position.set(x, 1.93, position);
+    camera.position.set(x, 1.66, position);
     const theta = heading + yaw,
       phi = elevation + pitch;
     dir.set(
@@ -140,88 +171,9 @@ export function streetTour({
     camera.lookAt(
       controls.target.copy(camera.position).addScaledVector(dir, 25),
     );
-    slider.value = position;
     canvas.dataset.eye = [x, position].map((n) => n.toFixed(3)).join(",");
-
-    el("pin").setAttribute(
-      "transform",
-      "translate(" +
-        (88 + (x - 25.63) * 1.67) +
-        " " +
-        (65 + position * 1.95) +
-        ") rotate(" +
-        (-theta * 180) / Math.PI +
-        ")",
-    );
-    const label = free
-      ? "자유 이동"
-      : Math.round((100 * (position - a)) / (b - a)) + "%";
-    if (el("distanceText").textContent !== label)
-      el("distanceText").textContent = label;
     refresh();
   }
-  function stop() {
-    run = false;
-    cancelAnimationFrame(request);
-    play.textContent = position >= b ? "다시 걷기" : "자동 이동";
-    then = 0;
-  }
-  function seek(z) {
-    release();
-    x = 25.63;
-    free = false;
-    position = MathUtils.clamp(z, a, b);
-    draw();
-    if (position >= b) stop();
-    else if (!run) play.textContent = "자동 이동";
-  }
-  function tick(now) {
-    if (!run) return;
-    if (then)
-      seek(
-        position + Math.min(now - then, 70) * 0.002 * Number(el("speed").value),
-      );
-    then = now;
-    if (run) request = requestAnimationFrame(tick);
-  }
-  play.onclick = () => {
-    if (free) {
-      seek(position);
-      return;
-    }
-    if (run) return stop();
-    if (position >= b) seek(a);
-    run = true;
-    play.textContent = "일시정지";
-    request = requestAnimationFrame(tick);
-  };
-  slider.min = a;
-  slider.max = b;
-  slider.step = 0.01;
-  slider.oninput = () => {
-    stop();
-    seek(+slider.value);
-  };
-  function step(sign) {
-    stop();
-    const next =
-      sign > 0
-        ? stations.find((z) => z > position + 0.02)
-        : stations.findLast((z) => z < position - 0.02);
-    seek(next ?? (sign > 0 ? b : a));
-  }
-  el("prev").onclick = () => step(-1);
-  el("next").onclick = () => step(1);
-  el("aim").onclick = () => {
-    yaw = Math.atan2(-position, x) - heading;
-    pitch = Math.atan2(6, Math.hypot(x, position)) - elevation;
-    draw();
-  };
-  el("mapStrip").onclick = (e) => {
-    const rect = el("mapStrip").getBoundingClientRect();
-    stop();
-    seek((((e.clientY - rect.top) / rect.height) * 150 - 65) / 1.95);
-  };
   canvas.addEventListener("pointerdown", (e) => {
     if (!enabled) return;
     drag = [e.clientX, e.clientY, yaw, pitch];
@@ -239,54 +191,36 @@ export function streetTour({
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
     canvas.addEventListener(type, () => (drag = null));
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      if (enabled && !free) {
-        e.preventDefault();
-        stop();
-        seek(position - e.deltaY * 0.012);
-      }
-    },
-    { passive: false },
-  );
-  window.addEventListener("keydown", (e) => {
-    if (
-      !enabled ||
-      document.querySelector("dialog[open]") ||
-      e.target.matches("input,select,button")
-    )
-      return;
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      e.preventDefault();
-      step(e.key === "ArrowUp" ? 1 : -1);
-    }
-  });
   return {
     get enabled() {
       return enabled;
     },
     toggle(on) {
-      stop();
       release();
       enabled = on;
       panel.hidden = !on;
       controls.enabled = !on;
-      drag = null;
       if (on) {
+        x = 1;
+        position = -29;
         yaw = pitch = 0;
-        seek(a);
+        draw();
       }
     },
     faceRoad() {
-      yaw = -1.65;
-      pitch = -0.32;
+      x = 25.63;
+      position = 21;
+      yaw = -1.33 - heading;
+      pitch = 0.03 - elevation;
       draw();
     },
+    // Fixed views for comparing the same photos across revisions.
     station(i) {
-      stop();
-      yaw = pitch = 0;
-      seek(stations[i]);
+      x = 25.63;
+      position = stations[i];
+      yaw = 0.32 - heading;
+      pitch = 0.35 - elevation;
+      draw();
     },
   };
 }

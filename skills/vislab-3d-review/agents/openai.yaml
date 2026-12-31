@@ -1,0 +1,4 @@
+interface:
+  display_name: "VisLab 3D Review"
+  short_description: "참고 사진과 3D 장면을 부품별로 비교하고 수정 결과를 재검증합니다"
+  default_prompt: "$vislab-3d-review 로 목표 사진과 현재 장면을 비교해 형태부터 고치고 같은 시점에서 전후 결과를 보여 줘."

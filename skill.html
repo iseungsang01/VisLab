@@ -1,0 +1,270 @@
+﻿<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>VisLab · 사진 기반 3D 검수 스킬</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1280px;
+      padding: 0 4vw 40px;
+      background: #f8f8f3;
+      color: #153731;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    header,
+    nav,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 1px solid #ccd6cd;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    a {
+      color: #1d6454;
+      text-underline-offset: 4px;
+    }
+    nav a {
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .cta,
+    button {
+      font: inherit;
+      font-weight: 650;
+      border: 1px solid #becac1;
+      border-radius: 32px;
+      padding: 8px 17px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    .cta {
+      background: #133e35;
+      color: white;
+      border-color: #133e35;
+    }
+    h1 {
+      font-size: clamp(29px, 3.55vw, 56px);
+      letter-spacing: -0.055em;
+      margin: 27px 0 4px;
+      line-height: 1.22;
+    }
+    p {
+      margin: 8px 0 22px;
+      color: #405e58;
+    }
+    .tabs {
+      gap: 6px;
+      margin: 23px 0 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+    }
+    img {
+      width: 100%;
+      aspect-ratio: 1.6;
+      display: block;
+      border-radius: 14px;
+    }
+    figcaption {
+      font-size: 13px;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #152820da;
+      padding: 4px 12px;
+      color: white;
+      border-radius: 12px;
+    }
+    article {
+      padding: 20px 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    article div {
+      border-top: 1px solid #b7c9bd;
+      padding: 12px 0;
+    }
+    small {
+      color: #327260;
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    footer {
+      font-size: 14px;
+      background: #e7efe6;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    code {
+      font-size: 15px;
+    }
+    footer p {
+      margin: 4px 0 12px;
+    }
+    @media (max-width: 660px) {
+      body {
+        font-size: 14px;
+      }
+      article,
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+      header {
+        gap: 4px;
+      }
+      button,
+      .cta {
+        padding: 7px 10px;
+      }
+      nav a {
+        font-size: 13px;
+      }
+      h1 {
+        margin-top: 20px;
+      }
+      .tabs {
+        gap: 4px;
+      }
+      article div {
+        padding: 6px 0;
+      }
+    }
+  </style>
+  <header>
+    <b
+      >◈ VisLab　<small style="display: inline; font-size: 13px"
+        >CODEX SKILL</small
+      ></b
+    >
+    <nav>
+      <a
+        href="https://github.com/iseungsang01/VisLab/tree/v2.4.0/skills/vislab-3d-review"
+        >스킬 원문 ↗</a
+      ><a
+        href="https://github.com/iseungsang01/VisLab/releases/download/v2.4.0/vislab-3d-review.zip"
+        >스킬 내려받기 ↓</a
+      ><a class="cta" href="campus.html">정문에서 걷기 →</a>
+    </nav>
+  </header>
+  <h1>멀리서 놓친 차이를 가까이서 찾습니다</h1>
+  <p>
+    사진을 기준으로 3D 모델의 형태, 조명, 재질을 차례로 검수합니다. 서울대 정문
+    장면에서 같은 카메라로 찍은 수정 전후를 비교해 보세요.
+  </p>
+  <div class="tabs" role="group" aria-label="검수 대상"></div>
+  <section class="grid">
+    <figure>
+      <img id="before" />
+      <figcaption>수정 전</figcaption>
+    </figure>
+    <figure>
+      <img id="after" />
+      <figcaption>수정 후</figcaption>
+    </figure>
+  </section>
+  <article aria-live="polite"></article>
+  <footer>
+    <small>다른 장면에서 사용하기</small><code>$vislab-3d-review</code> 첨부한
+    사진과 이 프로젝트를 비교해 줘. 가장 큰 형태 차이를 고치고 같은 각도와
+    옆면에서 다시 확인해 줘.
+    <p>
+      ZIP을 풀어 vislab-3d-review 폴더를 ~/.codex/skills/ 아래에 넣고 새 Codex
+      세션에서 호출하세요. 웹 화면을 기록할 때는 스킬의 촬영 도구 안내를
+      따르세요.
+    </p>
+    <a href="https://blog.naver.com/seoul_720/223787821690">5511번 참고 사진</a>
+    · <a href="https://blog.naver.com/ahnee_/223100119119">승용차 전면</a> ·
+    <a href="https://otl-daegu.tistory.com/37">승용차 측면</a>　차량의 치수와
+    재질은 사진에서 추정했습니다. 참고 사진은 배포 파일에 포함하지 않았습니다.
+  </footer>
+  <script>
+    const cases = [
+      [
+        "person",
+        "보행자",
+        "몸을 돌린 보행자의 바지와 상의 사이로 바닥이 보입니다. 신발도 발목에서 떨어져 있습니다.",
+        "골반·무릎·발목 위치를 한 좌표계에서 계산하고 이웃한 두 관절을 팔다리의 양 끝으로 사용했습니다.",
+        "같은 보폭과 방향에서 빈틈이 사라졌습니다. 얼굴과 옷 주름은 단순한 형태로 남아 있습니다.",
+      ],
+      [
+        "bus",
+        "5511번 버스",
+        "기존 대형 버스는 길고 앞면이 수직입니다. 5511번 사진에서는 짧은 차체와 앞유리를 감싸는 지붕이 보입니다.",
+        "높이별 단면의 폭과 반경을 바꿔 지붕에서 유리까지 연결했습니다. 도색, 노선 표시기, 전조등 위치를 맞췄습니다.",
+        "양쪽 사선에서 모서리가 이어지고 승차문을 확인할 수 있습니다. 유리 너머의 실내와 실제 반사는 생략했습니다.",
+      ],
+      [
+        "car",
+        "승용차 전면",
+        "평평한 보닛과 수직 범퍼 때문에 앞유리에서 헤드램프로 이어지는 경사가 끊깁니다.",
+        "아반떼 사진에서 보이는 낮은 앞코와 유리 경사를 참고해 단면을 나누고 양 끝으로 올라가는 램프를 배치했습니다.",
+        "보닛의 경사가 생기고 바퀴 둘레가 드러납니다. 그릴과 램프의 연결부는 실제보다 각져 있습니다.",
+      ],
+      [
+        "side",
+        "승용차 측면",
+        "유리와 지붕이 상자로 쌓여 있고 뒷유리와 트렁크 연결부가 어색합니다.",
+        "지붕 단면 폭을 위로 갈수록 좁혔습니다. 첫 수정에서 지붕을 뚫고 나온 뒷유리 기둥을 두 번째 검수에서 낮췄습니다.",
+        "측면에서 지붕을 벗어난 기둥이 보이지 않습니다. 문과 펜더의 세부 굴곡은 더 다듬을 여지가 있습니다.",
+      ],
+    ];
+    const tabs = document.querySelector(".tabs");
+    cases.forEach(([id, title, ...notes], index) => {
+      const btn = document.createElement("button");
+      btn.textContent = title;
+      tabs.append(btn);
+      btn.onclick = () => {
+        for (const b of tabs.children)
+          b.setAttribute("aria-pressed", b === btn);
+        document.querySelectorAll("img").forEach((img, i) => {
+          img.alt = title + (i ? " 수정 후" : " 수정 전");
+          img.src = "showcase/" + id + "-" + i + ".jpg";
+        });
+        const article = document.querySelector("article");
+        article.replaceChildren();
+        notes.forEach((note, i) => {
+          const d = document.createElement("div"),
+            k = document.createElement("small");
+          k.textContent = [
+            "01　발견한 차이",
+            "02　수정한 구조",
+            "03　다시 확인한 결과",
+          ][i];
+          d.append(k, note);
+          article.append(d);
+        });
+      };
+    });
+    tabs.firstChild.click();
+  </script>
+</html>

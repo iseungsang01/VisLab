@@ -1,3 +1,4 @@
+import { traffic } from "./traffic.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import defaults from "./scene-defaults.json";
 import { surface } from "./surfaces.js";
@@ -148,14 +149,19 @@ export function campus(scene, tuning = defaults) {
     transparent: true,
     depthWrite: false,
   });
+  const footShade = shadeMat.clone();
+  footShade.opacity = 0.54;
   function contact(x, z, w, d) {
-    const m = new T.Mesh(new T.PlaneGeometry(w, d), shadeMat);
+    const m = new T.Mesh(
+      new T.PlaneGeometry(w, d),
+      w < 1 ? footShade : shadeMat,
+    );
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, x > 18 ? 0.048 : 0.066, z);
     scene.add(m);
   }
-  contact(20.3, tuning.busZ, 4.2, 16);
-  contact(-9, 28, 4.2, 16);
+  contact(20.3, tuning.busZ, 3.82, 13);
+  contact(-9, 28, 3.82, 13);
   contact(20, tuning.carZ, 3.1, 6.6);
   contact(14.7, -21, 3.1, 6.6);
   for (const x of [-10, 10]) contact(x, 0, 6, 6);
@@ -494,212 +500,20 @@ export function campus(scene, tuning = defaults) {
       box(slate, x, 6.84, z, 0.23, 0.11, 1.65);
     }
   // All parts share instanced geometry, including tyres, pillars and clothing.
-  const tire = new T.CylinderGeometry(1, 1, 1, 18),
+  const tire = new T.CylinderGeometry(1, 1, 1, 36),
     round = new T.SphereGeometry(1, 10, 7);
   const pane = new T.BoxGeometry(),
     paint = new RoundedBoxGeometry(1, 1, 1, 2, 0.038);
-  function sedan(x, z, color) {
-    const dark = 0x192329;
-    const shell = (g, c, y, w, h, l, d = 0, tilt = 0) =>
-      obj(g, c, x, y, z + d, w, h, l, tilt);
-    shell(paint, color, 0.65, 1.84, 0.55, 4.34);
-    shell(paint, 0x27282b, 0.37, 1.78, 0.1, 4.18);
-    shell(paint, color, 0.45, 1.81, 0.2, 4.31);
-    shell(pane, 0x262627, 0.38, 1.01, 0.075, 0.03, -2.16);
-    shell(paint, 0x9ea2a5, 0.71, 1.32, 0.035, 0.03, -2.18);
-    shell(paint, 0x222426, 0.6, 0.44, 0.105, 0.04, 2.21);
-    for (const s of [-1, 1]) {
-      for (const offset of [-0.96, 0.16]) {
-        box(0x55575a, x + 0.924 * s, 0.82, z + offset, 0.017, 0.037, 0.19);
-        box(
-          0x545557,
-          x + 0.922 * s,
-          0.666,
-          z + offset - 0.17,
-          0.009,
-          0.49,
-          0.012,
-        );
-      }
-      for (const t of [-1, 1]) {
-        for (let j = 0; j < 8; j++) {
-          const a = (j * Math.PI) / 4;
-          obj(
-            round,
-            0x303538,
-            x + s * 0.985,
-            0.384 + 0.132 * Math.sin(a),
-            z + t * 1.39 + 0.132 * Math.cos(a),
-            0.009,
-            0.04,
-            0.04,
-          );
-        }
-        obj(
-          round,
-          0x464b50,
-          x + s * 0.989,
-          0.384,
-          z + t * 1.39,
-          0.01,
-          0.05,
-          0.05,
-        );
-      }
-    }
-    shell(paint, color, 0.85, 1.79, 0.18, 4.14);
-    shell(pane, dark, 1.105, 1.64, 0.42, 2.02, -0.14);
-    shell(paint, color, 1.36, 1.58, 0.09, 1.94, -0.14);
-    shell(pane, 0x364955, 1.14, 1.63, 0.055, 0.95, 1.21, 0.52);
-    shell(pane, 0x2b3b46, 1.14, 1.62, 0.05, 0.75, -1.4, -0.69);
-    shell(paint, color, 0.94, 1.79, 0.09, 0.56, 1.87, 0.08);
-    shell(pane, 0x171c20, 0.55, 1.28, 0.22, 0.08, 2.16);
-    shell(paint, 0xe0e1da, 0.56, 0.46, 0.11, 0.06, -2.18);
-    for (let s of [-1, 1]) {
-      box(color, x + s * 0.823, 1.12, z - 0.29, 0.043, 0.48, 0.069);
-      box(0xe2eef5, x + s * 0.66, 0.78, z + 2.18, 0.42, 0.1, 0.04);
-      box(0x9f211c, x + s * 0.64, 0.79, z - 2.18, 0.51, 0.124, 0.05);
-      obj(round, color, x + s * 0.96, 1, z + 0.76, 0.126, 0.072, 0.09);
-      for (let t of [-1, 1]) {
-        obj(
-          tire,
-          0x161719,
-          x + s * 0.859,
-          0.384,
-          z + t * 1.39,
-          0.336,
-          0.217,
-          0.336,
-          0,
-          0,
-          Math.PI / 2,
-        );
-        obj(
-          tire,
-          0x92989b,
-          x + s * 0.973,
-          0.384,
-          z + t * 1.39,
-          0.21,
-          0.023,
-          0.21,
-          0,
-          0,
-          Math.PI / 2,
-        );
-      }
-    }
-  }
-  sedan(14.7, -21, 0x2a3438);
-  sedan(20, tuning.carZ, 0x83898b);
-
-  function coach(x, z) {
-    const body = 0xc8ced2,
-      glass = 0x1b2328;
-    obj(paint, body, x, 1.09, z, 2.38, 1.47, 10.6);
-    obj(pane, glass, x, 2.42, z, 2.39, 1.22, 10.52);
-    obj(paint, body, x, 3.14, z, 2.38, 0.22, 10.58);
-    obj(paint, 0xb8c3c5, x, 3.31, z - 1, 1.78, 0.15, 4.1);
-    obj(pane, glass, x, 1.88, z + 5.29, 2.29, 2.09, 0.12, -0.04);
-    const front = z + 5.385;
-    obj(paint, 0x9aabb5, x, 0.596, z + 5.32, 2.36, 0.49, 0.12);
-    box(0x27313a, x, 0.86, front, 2.24, 0.06, 0.06);
-    box(0x30353a, x, 1.89, front, 0.026, 2.04, 0.028);
-    box(0x191e24, x, 2.84, front, 2.23, 0.18, 0.027);
-    for (let i = 0; i < 5; i++)
-      box(0x272f33, x, 0.44 + i * 0.054, front, 1.19, 0.033, 0.06);
-    box(0xdbaf4f, x, 0.55, front + 0.042, 0.47, 0.18, 0.035);
-    box(0x363c40, x, 0.33, z + 5.29, 2.26, 0.12, 0.18);
-    for (const side of [-1, 1]) {
-      const u = x + side * 0.56;
-      box(0x161c21, u, 1.13, front + 0.03, 0.95, 0.032, 0.035, 0, 0, 0.23);
-      box(
-        0x202329,
-        u + 0.23,
-        0.996,
-        front + 0.04,
-        0.04,
-        0.45,
-        0.03,
-        0,
-        0,
-        -0.49,
-      );
-      box(glass, x + side * 1.31, 2.7, z + 5.24, 0.49, 0.05, 0.07);
-      box(glass, x + side * 1.51, 2.45, z + 5.24, 0.16, 0.5, 0.16);
-      obj(paint, 0x88929e, x + side * 1.19, 0.74, z, 0.042, 0.76, 10.25);
-      box(0x171f25, x + side * 0.89, 0.64, front, 0.49, 0.235, 0.04);
-      for (let k = 0; k < 2; k++)
-        obj(
-          tire,
-          0xdde9ea,
-          x + side * (0.77 + 0.195 * k),
-          0.65,
-          front + 0.028,
-          0.081,
-          0.04,
-          0.081,
-          Math.PI / 2,
-        );
-      box(0xdd8636, x + side * 1.073, 0.65, front + 0.03, 0.06, 0.15, 0.036);
-      for (let k = 0; k < 5; k++)
-        box(0xdf8726, x + side * 1.22, 0.71, z + 2 * k - 4, 0.02, 0.064, 0.15);
-    }
-    for (let s of [-1, 1]) {
-      for (let i = -4; i <= 4; i++)
-        box(0x384856, x + s * 1.197, 2.4, z + i * 1.11, 0.02, 1.25, 0.048);
-      for (let i = -3; i <= 3; i++)
-        box(0xb5bfbe, x + s * 1.195, 1, z + i * 1.08, 0.018, 1.17, 0.014);
-      for (let i of [-3.16, 3.24]) {
-        obj(
-          tire,
-          0x1c2228,
-          x + s * 1.11,
-          0.54,
-          z + i,
-          0.5,
-          0.29,
-          0.5,
-          0,
-          0,
-          Math.PI / 2,
-        );
-        obj(
-          tire,
-          0x889298,
-          x + s * 1.267,
-          0.54,
-          z + i,
-          0.31,
-          0.02,
-          0.31,
-          0,
-          0,
-          Math.PI / 2,
-        );
-        obj(
-          tire,
-          0x42494d,
-          x + s * 1.285,
-          0.54,
-          z + i,
-          0.13,
-          0.025,
-          0.13,
-          0,
-          0,
-          Math.PI / 2,
-        );
-      }
-      box(0x254864, x + s * 1.2, 1.4, z, 0.03, 0.09, 10.58);
-      box(0xbb3135, x + s * 0.98, 1.05, z - 5.31, 0.21, 0.75, 0.04);
-      box(0xe5dfbe, x + s * 0.83, 0.65, z + 5.32, 0.51, 0.14, 0.05);
-      box(glass, x + s * 1.34, 2.38, z + 4.95, 0.11, 0.39, 0.28);
-      box(glass, x + s * 1.24, 2.61, z + 4.95, 0.32, 0.05, 0.07);
-    }
-  }
-  coach(20.3, tuning.busZ);
-  coach(-9, 28);
+  const finishes = traffic({
+    scene,
+    obj,
+    box,
+    paint,
+    pane,
+    round,
+    tire,
+    tuning,
+  });
   for (let j = 0; j < 11; j++)
     box(0xf7f4e8, 19.25 + j * 0.59, 0.048, 21, 0.34, 0.016, 3.1);
   const pine = tuning.pineZ;
@@ -770,6 +584,7 @@ export function campus(scene, tuning = defaults) {
   foliage.count = count;
   foliage.castShadow = true;
   partition(scene, foliage);
+  const limbShape = new T.CylinderGeometry(0.82, 1, 1, 12);
   function pedestrian(x, z, i) {
     const angle = rand() * Math.PI * 2,
       h = 0.89 + rand() * 0.17,
@@ -779,64 +594,88 @@ export function campus(scene, tuning = defaults) {
       0x31486b,
     ][i % 8];
     const leg = [0x2c2d30, 0x374b63, 0x383533][i % 3];
-    function part(color, u, y, v, w, l, d, a = 0) {
+    const skin = 0xc99370;
+    const local = (u, y, v) =>
+      new T.Vector3(u, y, v)
+        .applyAxisAngle(new T.Vector3(0, 1, 0), angle)
+        .multiplyScalar(h)
+        .add(new T.Vector3(x, 0.058, z));
+    function part(color, u, y, v, w, l, d) {
+      const center = local(u, y, v);
+      obj(round, color, ...center.toArray(), w * h, l * h, d * h, 0, angle);
+    }
+    // Both ends are transformed in the same local skeleton before aligning each limb.
+    function limb(color, a, b, r) {
+      const start = local(...a),
+        end = local(...b),
+        axis = end.clone().sub(start);
+      const rot = new T.Euler().setFromQuaternion(
+        new T.Quaternion().setFromUnitVectors(
+          new T.Vector3(0, 1, 0),
+          axis.clone().normalize(),
+        ),
+      );
       obj(
-        round,
+        limbShape,
         color,
-        x + h * (u * Math.cos(angle) + v * Math.sin(angle)),
-        0.05 + y * h,
-        z + h * (v * Math.cos(angle) - u * Math.sin(angle)),
-        w * h,
-        l * h,
-        d * h,
-        a,
-        angle,
+        ...start.lerp(end, 0.5).toArray(),
+        r * h,
+        axis.length() + 0.016 * h,
+        r * h,
+        rot.x,
+        rot.y,
+        rot.z,
       );
     }
-    for (let s of [-1, 1]) {
-      part(
-        leg,
-        s * 0.102,
-        0.455,
-        s * stride * 0.36,
-        0.094,
-        0.455,
-        0.099,
-        s * stride,
-      );
-      part(
-        0x242428,
-        s * 0.102,
-        0.064,
-        s * stride * 0.74 + 0.035,
-        0.096,
-        0.064,
-        0.165,
-      );
-      part(
-        shirt,
-        s * 0.218,
-        1.09,
-        -s * stride * 0.26,
-        0.075,
-        0.326,
-        0.083,
-        -s * stride,
-      );
-      part(0xb98869, s * 0.219, 0.8, -s * stride * 0.5, 0.054, 0.084, 0.059);
+    part(leg, 0, 0.87, 0, 0.186, 0.155, 0.14);
+    limb(shirt, [0, 1.335, 0], [0, 0.886, 0], 0.149);
+    part(shirt, 0, 1.145, 0, 0.218, 0.314, 0.156);
+    part(shirt, 0, 0.947, 0, 0.197, 0.124, 0.162);
+    part(skin, 0, 1.427, 0.008, 0.073, 0.109, 0.074);
+    part(skin, 0, 1.569, 0.02, 0.112, 0.149, 0.127);
+    part(skin, 0, 1.556, 0.141, 0.025, 0.033, 0.026);
+    part(0x28221e, 0, 1.64, -0.007, 0.123, 0.106, 0.14);
+    part(0x28221e, 0, 1.57, -0.07, 0.113, 0.116, 0.08);
+    for (const side of [-1, 1]) {
+      const step = side * stride * 0.69,
+        u = side * 0.096;
+      const hip = [u, 0.864, 0],
+        knee = [u, 0.485, step * 0.56 + 0.038],
+        ankle = [u, 0.106, step];
+      limb(leg, hip, knee, 0.09);
+      limb(leg, knee, ankle, 0.072);
+      part(leg, ...knee, 0.077, 0.089, 0.077);
+      part(0x292932, u, 0.085, step + 0.04, 0.082, 0.078, 0.151);
+      part(0x99958a, u, 0.032, step + 0.04, 0.083, 0.03, 0.155);
+      const shoulder = [side * 0.18, 1.324, 0],
+        elbow = [side * 0.225, 1.072, -step * 0.49 - 0.033],
+        wrist = [side * 0.23, 0.84, -step * 0.85 + 0.027];
+      limb(shirt, shoulder, elbow, 0.069);
+      limb(shirt, elbow, wrist, 0.058);
+      part(shirt, ...shoulder, 0.073, 0.077, 0.078);
+      part(shirt, ...elbow, 0.061, 0.076, 0.062);
+      part(skin, wrist[0], 0.791, wrist[2], 0.045, 0.083, 0.051);
+      part(skin, side * 0.11, 1.56, 0, 0.02, 0.037, 0.027);
+      if (i % 3 === 0)
+        limb(
+          0x262629,
+          [side * 0.141, 1.38, 0.046],
+          [side * 0.147, 1.07, 0.111],
+          0.023,
+        );
     }
-    part(shirt, 0, 1.1, 0, 0.229, 0.382, 0.153);
-    part(0xc69b81, 0, 1.567, 0, 0.117, 0.157, 0.129);
-    part(0x29201c, 0, 1.633, -0.024, 0.13, 0.13, 0.13);
-    if (i % 3 === 0) part(0x242327, 0, 1.113, -0.154, 0.183, 0.267, 0.094);
+    if (i % 3 === 0) part(0x282930, 0, 1.149, -0.163, 0.182, 0.246, 0.1);
+    contact(x, z, 0.73, 0.79);
   }
   for (let i = 0; i < tuning.crowd; i++) {
     const x = rand() * 16 - 15,
       z = rand() * 55 - 28;
     if (Math.abs(z) < 3 && x < -8) continue;
+    scene.userData.walker ??= [x, z];
     pedestrian(x, z, i);
   }
   for (let [g, arr] of batches) {
+    const finish = finishes.get(g) ?? g;
     const m = new T.InstancedMesh(
       g,
       g === metal
@@ -845,11 +684,11 @@ export function campus(scene, tuning = defaults) {
             roughness: tuning.steelRough,
             metalness: tuning.steelMetal,
           })
-        : g === paint || g === pane
+        : finish === paint || finish === pane
           ? new T.MeshPhysicalMaterial({
-              roughness: g === pane ? 0.12 : 0.36,
-              clearcoat: g === pane ? 0.34 : 0.52,
-              envMapIntensity: g === pane ? 0.42 : 0.9,
+              roughness: finish === pane ? 0.12 : 0.36,
+              clearcoat: finish === pane ? 0.34 : 0.52,
+              envMapIntensity: finish === pane ? 0.42 : 0.9,
             })
           : new T.MeshLambertMaterial(),
       arr.length,

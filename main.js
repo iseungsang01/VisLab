@@ -97,22 +97,29 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.045;
 scene.add(sun);
 
-let active = 0,
+let active = 6,
   dirty = false;
 stops.push(["지상 시점", 25.63, 1.93, -11.25, 0, 11.8, -2.77]);
 stops.push(["정면", 1, 2.1, -30, 0, 9, 0]);
-stops.push(["길 따라 걷기", ...stops[4].slice(1)]);
+stops.push(["자유 이동", ...stops[4].slice(1)]);
 let tour;
 function go(i) {
   tour?.toggle(false);
   $("help").textContent =
     i === 6
-      ? "WASD 이동 · Shift 빠르게 · 드래그 시선 · 경로 복귀 버튼"
+      ? "WASD 이동 · Shift 빠르게 · 드래그 시선"
       : i === 1
-        ? "파란 번호를 누르면 길 위로 이동합니다"
+        ? "드래그로 회전 · 스크롤로 확대"
         : "드래그로 회전 · 스크롤로 확대";
 
-  cam.fov = i === 4 || i === 6 ? 89.18 : i === 5 ? 46 : 36;
+  cam.fov =
+    i === 6
+      ? Math.max(57, (2 * Math.atan(0.45 / cam.aspect) * 180) / Math.PI)
+      : i === 4
+        ? 89.18
+        : i === 5
+          ? 46
+          : 36;
   cam.updateProjectionMatrix();
 
   active = i;
@@ -149,24 +156,6 @@ const labels = [
   $("labels").append(el);
   return [el, new T.Vector3(x, y, z)];
 });
-// Use the very same scene coordinates in the overview and on the ground.
-const trail = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-trail.id = "trail";
-trail.innerHTML =
-  '<polyline fill="none" stroke="#1a6ec9" stroke-width="4" stroke-linecap="round"/>';
-$("labels").prepend(trail);
-const stationPins = Array.from({ length: 4 }, (_, i) => {
-  const pin = document.createElement("button");
-  pin.textContent = String(i + 1);
-  pin.title = "정문 앞길 " + (i + 1) + "번 지점에서 둘러보기";
-  pin.setAttribute("aria-label", pin.title);
-  pin.onclick = () => {
-    go(6);
-    tour.station(i);
-  };
-  $("labels").append(pin);
-  return [pin, new T.Vector3(25.63, 1.93, -11.25 + i * tuning.step)];
-});
 function draw() {
   r.render(scene, cam);
   dirty = false;
@@ -175,17 +164,6 @@ function draw() {
     return;
   }
   $("labels").hidden = false;
-  const path = [];
-  for (const [btn, pos] of stationPins) {
-    const p = pos.clone().project(cam);
-    const x = (p.x + 1) * 0.5 * $("stage").clientWidth,
-      y = (1 - p.y) * 0.5 * $("stage").clientHeight;
-    btn.hidden = Math.abs(p.z) > 1;
-    if (!btn.hidden) path.push(x + "," + y);
-    btn.style.left = x + "px";
-    btn.style.top = y + "px";
-  }
-  trail.firstChild.setAttribute("points", path.join(" "));
   for (let [el, pos] of labels) {
     let p = pos.clone().project(cam);
     el.style.display = active === 1 && p.z < 1 ? "block" : "none";
@@ -198,8 +176,10 @@ function size() {
   let w = $("stage").clientWidth,
     h = $("stage").clientHeight;
   cam.aspect = w / h;
+  if (active === 6)
+    cam.fov = Math.max(57, (2 * Math.atan(0.45 / cam.aspect) * 180) / Math.PI);
   cam.updateProjectionMatrix();
-  r.domElement.style.cssText = "width:100%;height:100%";
+  r.domElement.style.cssText = "width:100%;height:100%;touch-action:none";
   quality(false);
   if (!tour?.enabled) go(active);
   else invalidate();
@@ -290,6 +270,8 @@ const shots = { hero: 4, wide: 0, ground: 5, away: 1, walk: 6 };
 window.__worldTaste = {
   station(i) {
     go(6);
+    cam.fov = 89.18;
+    cam.updateProjectionMatrix();
     tour.station(i);
     quality();
     draw();
@@ -304,11 +286,25 @@ window.__worldTaste = {
 };
 if (Object.hasOwn(shots, params.get("cam"))) go(shots[params.get("cam")]);
 if (active === 6) {
-  const k = Number(params.get("station"));
-  if (Number.isInteger(k) && k >= 1 && k <= 4) tour.station(k - 1);
   if (params.get("view") === "road") tour.faceRoad();
-  if (params.get("play") === "1")
-    window.__worldTaste.ready.then(() => {
-      if (tour.enabled) $("play").click();
-    });
+}
+
+if (params.get("hud") === "0" && params.has("inspect")) {
+  const [u, v] = scene.userData.walker || [0, 0];
+  const views = {
+    doors: [14.8, 1.72, tuning.busZ + 10, 19.7, 1.58, tuning.busZ + 1.3, 37],
+    bus: [25.8, 1.72, tuning.busZ + 10, 20.9, 1.58, tuning.busZ + 1.3, 37],
+    car: [23.7, 1.45, tuning.carZ + 4.5, 20, 0.76, tuning.carZ, 34],
+    side: [24.5, 1.26, tuning.carZ, 20, 0.8, tuning.carZ, 41],
+    person: [u + 1.4, 1.26, v + 1.9, u, 0.95, v, 55],
+  };
+  const view = views[params.get("inspect")];
+  if (view) {
+    const [x, y, z, a, b, c, fov] = view;
+    cam.position.set(x, y, z);
+    cam.lookAt(a, b, c);
+    cam.fov = fov;
+    cam.updateProjectionMatrix();
+    invalidate();
+  }
 }
