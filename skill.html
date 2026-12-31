@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>VisLab · 사진 기반 3D 검수 스킬</title>
+  <title>VisLab · 사진 기반 3D 모델링 스킬</title>
   <style>
     * {
       box-sizing: border-box;
@@ -169,21 +169,17 @@
     <nav>
       <a href="examples.html">경주 첨성대 3D ↗</a>
       <a
-        href="https://github.com/iseungsang01/VisLab/tree/v2.7.0/skills/vislab-3d-review"
+        href="https://github.com/iseungsang01/VisLab/tree/v2.8.0/skills/vislab-3d-review"
         >스킬 원문 ↗</a
       ><a
-        href="https://github.com/iseungsang01/VisLab/releases/download/v2.7.0/vislab-3d-review.zip"
+        href="https://github.com/iseungsang01/VisLab/releases/download/v2.8.0/vislab-3d-review.zip"
         >스킬 내려받기 ↓</a
       ><a class="cta" href="campus.html">정문에서 걷기 →</a>
     </nav>
   </header>
-  <h1>멀리서 놓친 차이를 가까이서 찾습니다</h1>
-  <p>
-    사진을 기준으로 3D 모델의 형태, 조명, 재질을 차례로 검수합니다. 서울대 정문
-    주변은 카카오맵 로드뷰 열 지점을 참고했습니다. 정문과 첨성대 나무는 v2.6과
-    v2.7을, 보행자와 차량 근접 화면은 v2.3과 v2.4를 비교합니다. 아래 두 화면은
-    같은 위치에서 렌더링한 수정 전후입니다.
-  </p>
+  <h1>사진 기반 3D 모델링 Codex 스킬</h1>
+  <p>빈 작업 폴더에서 참고 사진과 용도를 알려 주면 Codex가 Three.js로 첫 모델을 만듭니다. 브라우저에서 실행한 뒤 사진과 비교하며 형태, 조명, 재질을 다듬습니다. 아래는 제작 중 같은 위치에서 촬영한 화면입니다.</p>
+  <p><code>$vislab-3d-review</code> 첨부한 사진 속 첨성대를 3D로 만들어 줘. 마우스로 돌려 볼 수 있게 하고 첫 모델과 완성본도 비교해 줘.</p>
   <div class="tabs" role="group" aria-label="검수 대상"></div>
   <section class="grid">
     <figure>
@@ -197,9 +193,8 @@
   </section>
   <article aria-live="polite"></article>
   <footer>
-    <small>다른 장면에서 사용하기</small><code>$vislab-3d-review</code> 첨부한
-    사진과 이 프로젝트를 비교해 줘. 가장 큰 형태 차이를 고치고 같은 각도와
-    옆면에서 다시 확인해 줘.
+    <small>처음 사용하기</small>기존 모델 없이 시작할 수 있습니다. 사진에 없는 부분은 추정하며, 치수를 알고 있다면 사진과 함께 알려 주세요.
+    <p>정문 주변은 로드뷰 열 지점을 참고했습니다. 정문과 첨성대 나무는 v2.6과 v2.7, 보행자와 차량 근접 화면은 v2.3과 v2.4의 비교입니다.</p>
     <p>
       ZIP을 풀어 vislab-3d-review 폴더를 ~/.codex/skills/ 아래에 넣고 새 Codex
       세션에서 호출하세요. 웹 화면을 기록할 때는 스킬의 촬영 도구 안내를

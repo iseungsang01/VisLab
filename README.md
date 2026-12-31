@@ -1,10 +1,18 @@
-# VisLab 3D Review · 2.7
+# VisLab · 사진 기반 3D 모델링 · 2.8
 
-[경주 첨성대 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.7.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
+[경주 첨성대 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.8.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
 
-[vislab-3d-review](skills/vislab-3d-review/SKILL.md)는 사용자 사진과 편집 가능한 3D 장면을 비교하고 수정 결과를 다시 확인하는 Codex 스킬입니다. ZIP에서 풀어낸 vislab-3d-review 폴더를 ~/.codex/skills/ 아래에 복사하고 새 세션에서 프로젝트와 참고 사진을 준비합니다.
+[vislab-3d-review](skills/vislab-3d-review/SKILL.md)는 사진과 설명으로 브라우저에서 돌려 보거나 걸어 볼 수 있는 3D 장면을 제작하는 Codex 스킬입니다. 새 프로젝트에서는 Codex가 Three.js 코드를 작성해 첫 모델을 만들고, 실제 렌더를 사진과 대조해 형태·조명·재질을 수정합니다. 기존 프로젝트의 수정에도 같은 스킬을 씁니다.
 
-> $vislab-3d-review 사진과 현재 장면을 비교해서 부품이 떨어진 곳과 윤곽이 다른 곳을 찾아 줘. 가장 중요한 구조부터 수정하고 같은 각도의 전후와 측면을 보여 줘.
+## 사진으로 새 모델 만들기
+
+1. 스킬 ZIP을 풀어 vislab-3d-review 폴더를 ~/.codex/skills/에 넣습니다.
+2. 새 Codex 세션에서 빈 작업 폴더를 열고 사용 권한이 있는 사진을 첨부합니다. 알려진 치수와 측면 사진이 있으면 함께 제공합니다.
+3. 아래처럼 요청합니다. 스킬은 Codex가 따르는 지침과 촬영 도구로 구성됩니다. 프로젝트에 따라 의존성 설치와 로컬 실행이 필요합니다.
+
+> $vislab-3d-review 첨부한 사진을 참고해 빈 폴더에서 3D 모델을 만들어 줘. 브라우저에서 돌려 볼 수 있게 하고, 사진과 비교해 개선한 뒤 첫 모델과 최종 모델을 같은 각도에서 보여 줘.
+
+장면 코드와 실행 방법, 같은 위치의 비교 화면을 확인합니다. 치수가 없으면 상대 비율을 쓰고 사진에 없는 뒷면은 추정합니다. 첨성대와 서울대 정문은 제작 사례입니다. 공개 웹페이지에서는 미리 제작한 예제를 살펴볼 수 있습니다.
 
 [촬영 도구](skills/vislab-3d-review/references/capture.md)는 Python Playwright와 Pillow로 로컬 웹 장면의 시점별 렌더, 명도 통계, 비교 HTML을 기록합니다. 원인 판단과 코드 수정은 스킬을 읽은 Codex가 수행합니다. 스킬 자체는 사진을 외부 서비스에 업로드하지 않습니다. Codex에서 사진을 열 때는 전송 권한과 개인정보를 확인하세요.
 
