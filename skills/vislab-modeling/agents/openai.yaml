@@ -1,0 +1,4 @@
+interface:
+  display_name: "VisLab Modeling"
+  short_description: "Create editable 3D projects for VisLab Studio"
+  default_prompt: "Use $vislab-modeling to build an editable VisLab JSON scene from my description."

@@ -1,6 +1,6 @@
 {
   "name": "vislab",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "",
   "main": "campus.js",
   "scripts": {
@@ -12,6 +12,8 @@
   "type": "module",
   "dependencies": {
     "esbuild": "^0.28.2",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "three-bvh-csg": "^0.0.18",
+    "three-mesh-bvh": "^0.9.8"
   }
 }

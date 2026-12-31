@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VisLab Studio · 3D 모델링</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #191c21;
+      color: #e7e9eb;
+      font:
+        13px/1.5 Arial,
+        "Malgun Gothic",
+        sans-serif;
+      --line: #363942;
+      --accent: #bbf387;
+      --muted: #a2acb9;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 12px 16px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+    }
+    strong {
+      font-size: 20px;
+      letter-spacing: -1px;
+      margin-right: 12px;
+    }
+    strong b {
+      color: var(--accent);
+    }
+    small,
+    .muted,
+    footer {
+      color: var(--muted);
+    }
+    button,
+    select,
+    input,
+    a {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #24282f;
+      color: inherit;
+      font: inherit;
+      min-width: 0;
+      padding: 7px 10px;
+      text-decoration: none;
+    }
+    button,
+    select,
+    a,
+    input[type="color"] {
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover,
+    select:hover {
+      background: #39414a;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .on,
+    .primary,
+    .primary:hover {
+      background: var(--accent);
+      color: #19241b;
+      font-weight: bold;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 212px 1fr 244px;
+      min-height: 0;
+    }
+    body {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    aside {
+      padding: 16px;
+      overflow: auto;
+    }
+    section {
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      background: #292e35;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    h3 {
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 17px 0;
+    }
+    .grid {
+      display: grid;
+      gap: 6px;
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid button {
+      text-align: left;
+      padding: 9px 7px;
+    }
+    .full,
+    #objects button {
+      width: 100%;
+      margin-top: 5px;
+    }
+    #objects button {
+      text-align: left;
+      border: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      flex: none;
+    }
+    .overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+    }
+    .bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      justify-content: center;
+    }
+    .xyz {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .xyz input {
+      width: 100%;
+      padding: 7px 3px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      color: #b7c0ca;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    input[type="color"] {
+      width: 48px;
+      padding: 2px;
+      height: 32px;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      padding: 9px 14px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    dialog {
+      border: 1px solid #505562;
+      color: inherit;
+      border-radius: 14px;
+      background: #1c2127;
+      width: min(490px, 95%);
+    }
+    dialog::backdrop {
+      background: #0a0f15ad;
+    }
+    #pad {
+      width: 100%;
+      background: #262b33;
+      cursor: crosshair;
+      border-radius: 8px;
+    }
+    #toast {
+      color: var(--accent);
+    }
+    #views {
+      max-width: 110px;
+    }
+    #status {
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 165px 1fr 184px;
+      }
+      aside {
+        padding: 9px;
+      }
+      .grid button {
+        font-size: 11px;
+      }
+      .tip {
+        display: none;
+      }
+    }
+    @media (max-width: 700px) {
+      body {
+        height: auto;
+        display: block;
+      }
+      main {
+        grid-template-columns: 42% 58%;
+      }
+      section {
+        grid-row: 1;
+        grid-column: 1/3;
+        height: 51dvh;
+        min-height: 300px;
+      }
+      header {
+        padding: 9px;
+      }
+      header button,
+      header a,
+      header select,
+      .overlay button,
+      .bottom button {
+        padding: 6px;
+        font-size: 12px;
+      }
+      .overlay {
+        left: 6px;
+        top: 6px;
+      }
+      .bottom {
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+      }
+      aside {
+        max-height: 70dvh;
+      }
+      .grid button {
+        padding: 8px 3px;
+      }
+      strong {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <header>
+    <strong><b>◈</b> VisLab <small>Studio</small></strong>
+    <select id="preset" aria-label="장면">
+      <option value="">새 장면 / 예제</option>
+      <option value="empty">빈 장면</option>
+      <option value="lamp">작업등</option>
+      <option value="clock">탁상시계</option>
+      <option value="vase">도자기</option>
+    </select>
+    <button id="open">불러오기</button
+    ><input id="file" type="file" accept=".glb,.obj,.stl,.json" hidden />
+    <a href="campus.html" target="_blank" rel="noopener">정문 예제 ↗</a>
+    <div class="push row">
+      <button id="undo" title="Ctrl Z">↶ 취소</button
+      ><button id="redo" title="Ctrl Shift Z">↷ 복구</button
+      ><button id="save">프로젝트 저장</button
+      ><select id="format" aria-label="내보낼 형식">
+        <option>GLB</option>
+        <option>STL</option>
+        <option>OBJ</option>
+        <option>PNG</option></select
+      ><button class="primary" id="out">내보내기 ↓</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <h3>기본 도형</h3>
+      <div id="add" class="grid"></div>
+      <button class="full" id="sketch">＋ 단면 그리기</button>
+      <hr />
+      <h3>장면 <small id="count"></small></h3>
+      <div id="objects"></div>
+    </aside>
+    <section id="view">
+      <div class="overlay row">
+        <button data-mode="translate">이동 W</button
+        ><button data-mode="rotate">회전 E</button
+        ><button data-mode="scale">크기 R</button
+        ><button id="snap">스냅</button>
+      </div>
+      <div class="bottom row">
+        <select id="views" aria-label="카메라">
+          <option>원근 시점</option>
+          <option>정면</option>
+          <option>우측</option>
+          <option>위</option></select
+        ><button id="focusBtn">맞춤 F</button
+        ><button id="grid" class="on">격자</button
+        ><button id="wire">와이어</button>
+      </div>
+    </section>
+    <aside>
+      <h3>선택 속성</h3>
+      <div id="props"></div>
+      <hr />
+      <h3>장면 설정</h3>
+      <select class="full" id="scheme" aria-label="조명 환경">
+        <option>스튜디오</option>
+        <option>오후 햇빛</option>
+        <option>푸른 저녁</option></select
+      ><label>노출</label
+      ><input type="range" id="exp" min=".3" max="2" step=".01" value="1" />
+      <div class="row">
+        배경 <input type="color" id="bg" value="#353d47" /><small class="push"
+          >빛 세기</small
+        >
+      </div>
+      <input
+        type="range"
+        id="power"
+        aria-label="빛 세기"
+        min="0"
+        max="6"
+        step=".1"
+        value="3.4"
+      /><button id="fit" class="full">장면 전체 보기</button>
+    </aside>
+  </main>
+  <footer>
+    <span id="status"></span
+    ><span class="tip push"
+      >드래그 회전 · 오른쪽 이동 · 휠 확대 · Delete 삭제</span
+    ><span id="toast"></span>
+  </footer>
+  <dialog id="editor">
+    <h3>단면 그리기</h3>
+    <p id="guide"></p>
+    <canvas id="pad" width="420" height="300"></canvas>
+    <p class="row">
+      <select id="shape">
+        <option value="extrude">돌출</option>
+        <option value="lathe">회전체</option></select
+      ><button id="back">점 취소</button
+      ><button id="cancel" class="push">닫기</button
+      ><button id="apply" class="primary">만들기</button>
+    </p>
+  </dialog>
+  <script>
+    __JS__;
+  </script>
+</html>
