@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import defaults from "./scene-defaults.json";
 import { surface } from "./surfaces.js";
 import * as T from "three";
@@ -48,7 +49,6 @@ export function campus(scene, tuning = defaults) {
   let seed = 49;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cube = new T.BoxGeometry(),
-    ball = new T.IcosahedronGeometry(1, 1),
     cyl = new T.CylinderGeometry(0.65, 1, 1, 7),
     batches = new Map(),
     o = new T.Object3D();
@@ -115,7 +115,50 @@ export function campus(scene, tuning = defaults) {
   for (let side of [-1, 1])
     for (let z of [-2.45, -1.5, 1.5, 2.45])
       box(0xb6b3a9, side * 11, 0.59, z, 0.5, 1.15, 0.5);
-  box(0x486040, 0, -0.64, 0, 500, 1, 500);
+  const turf = new T.Mesh(
+    new T.PlaneGeometry(500, 500),
+    new T.MeshStandardMaterial({
+      ...surface("grass_ground", 140, 140),
+      color: 0x95ae81,
+    }),
+  );
+  turf.rotation.x = -Math.PI / 2;
+  turf.position.y = -0.06;
+  turf.receiveShadow = true;
+  scene.add(turf);
+  for (let i = -31; i <= 31; i++) {
+    box(i % 3 ? 0x9d9a91 : 0xaaa79f, 26, 0.04, i, 0.26, 0.31, 0.989);
+    if (i % 8 === 0)
+      for (let j = 0; j < 12; j++)
+        box(0x353c41, 25.71, 0.037, i + j * 0.05, 0.28, 0.009, 0.032);
+  }
+  box(0xe5ddd0, 25.41, 0.033, 0, 0.1, 0.005, 62);
+  for (let i = -29; i < 31; i += 6)
+    box(0xe4e1da, 22, 0.035, i, 0.12, 0.006, 2.55);
+  const shade = canvasTexture(128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "#070e18e8");
+    g.addColorStop(0.53, "#070e18ad");
+    g.addColorStop(1, "#070e1800");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+  });
+  const shadeMat = new T.MeshBasicMaterial({
+    map: shade,
+    transparent: true,
+    depthWrite: false,
+  });
+  function contact(x, z, w, d) {
+    const m = new T.Mesh(new T.PlaneGeometry(w, d), shadeMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, x > 18 ? 0.048 : 0.066, z);
+    scene.add(m);
+  }
+  contact(20.3, tuning.busZ, 4.2, 16);
+  contact(-9, 28, 4.2, 16);
+  contact(20, tuning.carZ, 3.1, 6.6);
+  contact(14.7, -21, 3.1, 6.6);
+  for (const x of [-10, 10]) contact(x, 0, 6, 6);
   box(slate, 9, -0.1, 0, 16, 0.2, 250);
   box(slate, -84, -0.11, -48, 188, 0.2, 10);
   box(stone, 0, 0.006, 1, 36, 0.08, 62);
@@ -150,7 +193,7 @@ export function campus(scene, tuning = defaults) {
     new T.PlaneGeometry(36, 62),
     new T.MeshStandardMaterial({
       ...surface("concrete_tiles", 6, 10),
-      color: 0xbabcc2,
+      color: 0xacaea9,
       roughness: 0.87,
     }),
   );
@@ -158,7 +201,8 @@ export function campus(scene, tuning = defaults) {
   plaza.position.set(0, 0.049, 1);
   plaza.receiveShadow = true;
   scene.add(plaza);
-  const forest = [];
+  const forest = [],
+    crowns = [];
   function tree(x, z, h) {
     if (Math.abs(x) < 22 && z > -35) h *= 0.73;
     if (!(x > 17 && x < 36 && Math.abs(z) < 32)) forest.push([x, z, h]);
@@ -187,7 +231,7 @@ export function campus(scene, tuning = defaults) {
                 n - 1,
               );
           } else {
-            const base = 8 + rand() * 22 + (420 - Y) * 0.045;
+            const base = 5 + rand() * 17 + (420 - Y) * 0.041;
             for (let j = 0; j < 42; j++) {
               let u = rand() * 6.28,
                 r = rand() * 28,
@@ -195,9 +239,9 @@ export function campus(scene, tuning = defaults) {
                 dy = Math.sin(u) * r;
               c.fillStyle =
                 "hsl(" +
-                ([92, 79, 74, 106, 98][v] + rand() * 20 - 10) +
+                ([105, 91, 83, 113, 119][v] + rand() * 20 - 10) +
                 "," +
-                (v === 4 ? 25 : 29 + rand() * 27) +
+                (v === 4 ? 20 : 21 + rand() * 17) +
                 "%," +
                 (base + rand() * 17 - dy * 0.42 + (v === 4 ? 0 : 0)) +
                 "%)";
@@ -213,7 +257,22 @@ export function campus(scene, tuning = defaults) {
         c.stroke();
         for (let n = -2; n <= 2; n++)
           branch(256, 380 + rand() * 30, -1.57 + n * 0.48, 103, 5);
+        const img = c.getImageData(0, 0, 512, 512);
+        for (let y = 0; y < 450; y++)
+          for (let x = 0; x < 512; x++) {
+            const edge = Math.hypot((x - 256) / 249, (y - 252) / 246);
+            if (
+              edge >
+              0.82 +
+                0.082 * Math.sin(y * 0.061 + v) * Math.cos(x * 0.071) +
+                0.043 * Math.cos(y * 0.179 + x * 0.14) +
+                0.029 * Math.sin(x * y)
+            )
+              img.data[(y * 512 + x) * 4 + 3] = 0;
+          }
+        c.putImageData(img, 0, 0);
       });
+      crowns.push(tex);
       const mesh = new T.InstancedMesh(
         plane,
         new T.MeshBasicMaterial({
@@ -292,6 +351,7 @@ export function campus(scene, tuning = defaults) {
     new T.PlaneGeometry(8, 63),
     new T.MeshStandardMaterial({
       ...surface("asphalt_02", 2, 14),
+      color: 0xaaa5a3,
       roughness: 0.97,
     }),
   );
@@ -300,6 +360,35 @@ export function campus(scene, tuning = defaults) {
   road.receiveShadow = true;
   scene.add(road);
   plant();
+  const foliage = new T.InstancedMesh(
+    new T.PlaneGeometry(),
+    new T.MeshBasicMaterial({
+      map: crowns[0],
+      alphaTest: 0.42,
+      side: T.DoubleSide,
+    }),
+    1600,
+  );
+  let count = 0;
+  function spray(x, y, z, w, h, a) {
+    o.position.set(x, y, z);
+    o.rotation.set(0.2 * Math.sin(a * 5), a, 0);
+    o.scale.set(w, h, 1);
+    o.updateMatrix();
+    foliage.setMatrixAt(count, o.matrix);
+    foliage.setColorAt(
+      count++,
+      new T.Color().setScalar(0.49 + 0.2 * Math.sin(7 * a)),
+    );
+  }
+  for (let i = 0; i < 240; i++) {
+    const z = i * 0.28 - 33,
+      x = 28.8 + 1.42 * Math.cos(i * 57) + 0.7 * Math.sin(i * 0.18),
+      h = 1.4 + 0.7 * Math.cos(i * 0.21) + 0.45 * Math.sin(i * 123);
+    for (let j = 0; j < 2; j++)
+      spray(x, h * 0.14, z, h * 1.35, h, i * 3.7 + j * 1.57);
+  }
+
   const land = new T.PlaneGeometry(600, 210, 180, 70);
   land.rotateX(-Math.PI / 2);
   let coords = land.attributes.position;
@@ -324,7 +413,10 @@ export function campus(scene, tuning = defaults) {
   scene.add(
     new T.Mesh(
       land,
-      new T.MeshStandardMaterial({ color: 0x688773, flatShading: true }),
+      new T.MeshStandardMaterial({
+        color: 0x536c5c,
+        ...surface("grass_ground", 47, 15),
+      }),
     ),
   );
   for (let z = -108; z < -58; z += 6) tree(1, z, 7 + rand() * 5);
@@ -405,12 +497,56 @@ export function campus(scene, tuning = defaults) {
   const tire = new T.CylinderGeometry(1, 1, 1, 18),
     round = new T.SphereGeometry(1, 10, 7);
   const pane = new T.BoxGeometry(),
-    paint = new T.BoxGeometry();
+    paint = new RoundedBoxGeometry(1, 1, 1, 2, 0.038);
   function sedan(x, z, color) {
     const dark = 0x192329;
     const shell = (g, c, y, w, h, l, d = 0, tilt = 0) =>
       obj(g, c, x, y, z + d, w, h, l, tilt);
-    shell(paint, color, 0.64, 1.84, 0.55, 4.34);
+    shell(paint, color, 0.65, 1.84, 0.55, 4.34);
+    shell(paint, 0x27282b, 0.37, 1.78, 0.1, 4.18);
+    shell(paint, color, 0.45, 1.81, 0.2, 4.31);
+    shell(pane, 0x262627, 0.38, 1.01, 0.075, 0.03, -2.16);
+    shell(paint, 0x9ea2a5, 0.71, 1.32, 0.035, 0.03, -2.18);
+    shell(paint, 0x222426, 0.6, 0.44, 0.105, 0.04, 2.21);
+    for (const s of [-1, 1]) {
+      for (const offset of [-0.96, 0.16]) {
+        box(0x55575a, x + 0.924 * s, 0.82, z + offset, 0.017, 0.037, 0.19);
+        box(
+          0x545557,
+          x + 0.922 * s,
+          0.666,
+          z + offset - 0.17,
+          0.009,
+          0.49,
+          0.012,
+        );
+      }
+      for (const t of [-1, 1]) {
+        for (let j = 0; j < 8; j++) {
+          const a = (j * Math.PI) / 4;
+          obj(
+            round,
+            0x303538,
+            x + s * 0.985,
+            0.384 + 0.132 * Math.sin(a),
+            z + t * 1.39 + 0.132 * Math.cos(a),
+            0.009,
+            0.04,
+            0.04,
+          );
+        }
+        obj(
+          round,
+          0x464b50,
+          x + s * 0.989,
+          0.384,
+          z + t * 1.39,
+          0.01,
+          0.05,
+          0.05,
+        );
+      }
+    }
     shell(paint, color, 0.85, 1.79, 0.18, 4.14);
     shell(pane, dark, 1.105, 1.64, 0.42, 2.02, -0.14);
     shell(paint, color, 1.36, 1.58, 0.09, 1.94, -0.14);
@@ -455,16 +591,60 @@ export function campus(scene, tuning = defaults) {
     }
   }
   sedan(14.7, -21, 0x2a3438);
-  sedan(20, tuning.carZ, 0x69737a);
+  sedan(20, tuning.carZ, 0x83898b);
 
   function coach(x, z) {
-    const body = 0xe4e6e4,
-      glass = 0x172833;
+    const body = 0xc8ced2,
+      glass = 0x1b2328;
     obj(paint, body, x, 1.09, z, 2.38, 1.47, 10.6);
     obj(pane, glass, x, 2.42, z, 2.39, 1.22, 10.52);
     obj(paint, body, x, 3.14, z, 2.38, 0.22, 10.58);
     obj(paint, 0xb8c3c5, x, 3.31, z - 1, 1.78, 0.15, 4.1);
-    obj(pane, glass, x, 1.88, z + 5.29, 2.24, 2.09, 0.09);
+    obj(pane, glass, x, 1.88, z + 5.29, 2.29, 2.09, 0.12, -0.04);
+    const front = z + 5.385;
+    obj(paint, 0x9aabb5, x, 0.596, z + 5.32, 2.36, 0.49, 0.12);
+    box(0x27313a, x, 0.86, front, 2.24, 0.06, 0.06);
+    box(0x30353a, x, 1.89, front, 0.026, 2.04, 0.028);
+    box(0x191e24, x, 2.84, front, 2.23, 0.18, 0.027);
+    for (let i = 0; i < 5; i++)
+      box(0x272f33, x, 0.44 + i * 0.054, front, 1.19, 0.033, 0.06);
+    box(0xdbaf4f, x, 0.55, front + 0.042, 0.47, 0.18, 0.035);
+    box(0x363c40, x, 0.33, z + 5.29, 2.26, 0.12, 0.18);
+    for (const side of [-1, 1]) {
+      const u = x + side * 0.56;
+      box(0x161c21, u, 1.13, front + 0.03, 0.95, 0.032, 0.035, 0, 0, 0.23);
+      box(
+        0x202329,
+        u + 0.23,
+        0.996,
+        front + 0.04,
+        0.04,
+        0.45,
+        0.03,
+        0,
+        0,
+        -0.49,
+      );
+      box(glass, x + side * 1.31, 2.7, z + 5.24, 0.49, 0.05, 0.07);
+      box(glass, x + side * 1.51, 2.45, z + 5.24, 0.16, 0.5, 0.16);
+      obj(paint, 0x88929e, x + side * 1.19, 0.74, z, 0.042, 0.76, 10.25);
+      box(0x171f25, x + side * 0.89, 0.64, front, 0.49, 0.235, 0.04);
+      for (let k = 0; k < 2; k++)
+        obj(
+          tire,
+          0xdde9ea,
+          x + side * (0.77 + 0.195 * k),
+          0.65,
+          front + 0.028,
+          0.081,
+          0.04,
+          0.081,
+          Math.PI / 2,
+        );
+      box(0xdd8636, x + side * 1.073, 0.65, front + 0.03, 0.06, 0.15, 0.036);
+      for (let k = 0; k < 5; k++)
+        box(0xdf8726, x + side * 1.22, 0.71, z + 2 * k - 4, 0.02, 0.064, 0.15);
+    }
     for (let s of [-1, 1]) {
       for (let i = -4; i <= 4; i++)
         box(0x384856, x + s * 1.197, 2.4, z + i * 1.11, 0.02, 1.25, 0.048);
@@ -511,7 +691,7 @@ export function campus(scene, tuning = defaults) {
           Math.PI / 2,
         );
       }
-      box(0x266480, x + s * 1.2, 1.4, z, 0.03, 0.09, 10.58);
+      box(0x254864, x + s * 1.2, 1.4, z, 0.03, 0.09, 10.58);
       box(0xbb3135, x + s * 0.98, 1.05, z - 5.31, 0.21, 0.75, 0.04);
       box(0xe5dfbe, x + s * 0.83, 0.65, z + 5.32, 0.51, 0.14, 0.05);
       box(glass, x + s * 1.34, 2.38, z + 4.95, 0.11, 0.39, 0.28);
@@ -552,18 +732,44 @@ export function campus(scene, tuning = defaults) {
     );
     for (let q = 0; q < 15; q++) {
       const angle = q * 2.4;
-      obj(
-        ball,
-        [0x26452c, 0x395631, 0x526932][q % 3],
-        11.85 + dx + Math.cos(angle) * 0.95,
-        h + 0.2 * Math.sin(q),
-        pine + dz + Math.sin(angle) * 0.86,
-        0.92,
-        0.37,
-        0.81,
+      for (let j = 0; j < 3; j++)
+        spray(
+          11.85 + dx + Math.cos(angle) * 0.92,
+          h + 0.22 * Math.sin(q),
+          pine + dz + Math.sin(angle) * 0.83,
+          2.46,
+          1.33,
+          angle + j * 1.047,
+        );
+    }
+  }
+  // Low canopy fills the space below the tree line, leaving the road clear.
+  for (let i = 0; i < 120; i++) {
+    const z = i * 0.73 - 48;
+    for (const side of [-1, 1]) {
+      const h = 3.7 + 1.9 * Math.sin(i * 7.52) + 0.9 * Math.sin(i * 0.34);
+      spray(
+        side < 0 ? -32 + 2.5 * Math.cos(i) : 40 + 3 * Math.sin(i),
+        h * 0.32,
+        z,
+        7.4,
+        h,
+        1.5 + 0.58 * Math.sin(i),
       );
     }
   }
+  for (let i = 0; i < 100; i++)
+    spray(
+      i * 0.98 - 62,
+      1.7,
+      -49 + 2 * Math.cos(i),
+      7,
+      5 + 1.9 * Math.cos(i * 1.3),
+      0.5 * Math.sin(i),
+    );
+  foliage.count = count;
+  foliage.castShadow = true;
+  partition(scene, foliage);
   function pedestrian(x, z, i) {
     const angle = rand() * Math.PI * 2,
       h = 0.89 + rand() * 0.17,
@@ -640,7 +846,11 @@ export function campus(scene, tuning = defaults) {
             metalness: tuning.steelMetal,
           })
         : g === paint || g === pane
-          ? new T.MeshPhysicalMaterial({ roughness: 0.19, clearcoat: 0.85 })
+          ? new T.MeshPhysicalMaterial({
+              roughness: g === pane ? 0.12 : 0.36,
+              clearcoat: g === pane ? 0.34 : 0.52,
+              envMapIntensity: g === pane ? 0.42 : 0.9,
+            })
           : new T.MeshLambertMaterial(),
       arr.length,
     );

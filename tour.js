@@ -2,7 +2,14 @@ import { Vector3, MathUtils } from "three";
 
 // Station coordinates share one local frame. Distances are illustrative.
 
-export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
+export function streetTour({
+  camera,
+  controls,
+  canvas,
+  refresh,
+  stepSize,
+  tuning,
+}) {
   const stations = [0, 1, 2, 3].map((i) => -11.25 + i * stepSize);
   const el = (id) => document.getElementById(id);
   const panel = el("tour"),
@@ -21,8 +28,108 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
   const heading = Math.atan2(8.48, 25.63),
     elevation = Math.atan2(9.87, Math.hypot(25.63, 8.48));
   const dir = new Vector3();
+  let x = 25.63,
+    free = false,
+    keyFrame = 0,
+    lastKey = 0;
+  const keys = new Set();
+  const solids = [
+    [20.3, tuning.busZ, 1.6, 5.66],
+    [-9, 28, 1.6, 5.66],
+    [20, tuning.carZ, 1.33, 2.55],
+    [14.7, -21, 1.33, 2.55],
+    [10, 0, 3.15, 2.1],
+    [-9.6, 0, 3.05, 2.1],
+    [12, tuning.pineZ, 0.72, 0.75],
+  ];
+  for (const side of [-1, 1]) {
+    for (const z of [-26, tuning.lampZ, 6, 23])
+      solids.push([16 * side, z, 0.4, 0.4]);
+    for (const z of [-2.45, -1.5, 1.5, 2.45])
+      solids.push([11 * side, z, 0.55, 0.55]);
+  }
+  const blocked = (px, pz) =>
+    solids.some(
+      ([cx, cz, w, d]) => Math.abs(px - cx) < w && Math.abs(pz - cz) < d,
+    );
+  function release() {
+    keys.clear();
+    cancelAnimationFrame(keyFrame);
+    keyFrame = 0;
+    lastKey = 0;
+  }
+  function walk(now) {
+    keyFrame = 0;
+    if (
+      !enabled ||
+      !keys.size ||
+      document.hidden ||
+      document.querySelector("dialog[open]")
+    )
+      return release();
+    const dt = lastKey ? Math.min(0.05, (now - lastKey) / 1000) : 0;
+    lastKey = now;
+    const forward = Number(keys.has("KeyW")) - Number(keys.has("KeyS"));
+    const right = Number(keys.has("KeyD")) - Number(keys.has("KeyA"));
+    const length = Math.hypot(forward, right),
+      theta = heading + yaw;
+    if (length) {
+      const stride =
+        (dt * (keys.has("ShiftLeft") || keys.has("ShiftRight") ? 6 : 3.2)) /
+        length;
+      const nx = MathUtils.clamp(
+        x + (-Math.cos(theta) * forward - Math.sin(theta) * right) * stride,
+        -17.7,
+        26.25,
+      );
+      const nz = MathUtils.clamp(
+        position +
+          (Math.sin(theta) * forward - Math.cos(theta) * right) * stride,
+        -30,
+        30,
+      );
+      if (!blocked(nx, position)) x = nx;
+      if (!blocked(x, nz)) position = nz;
+      draw();
+    }
+    keyFrame = requestAnimationFrame(walk);
+  }
+  window.addEventListener("keydown", (e) => {
+    if (
+      !enabled ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      document.querySelector("dialog[open]") ||
+      e.target.matches("textarea,[contenteditable],input:not([type=range])")
+    )
+      return;
+    if (
+      !["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight"].includes(
+        e.code,
+      )
+    )
+      return;
+    keys.add(e.code);
+    if (e.code.startsWith("Shift")) return;
+    e.preventDefault();
+    if (!free) {
+      stop();
+      free = true;
+      play.textContent = "경로 복귀";
+    }
+    if (e.shiftKey && !keys.has("ShiftRight")) keys.add("ShiftLeft");
+    if (!keyFrame) keyFrame = requestAnimationFrame(walk);
+  });
+  window.addEventListener("keyup", (e) => {
+    keys.delete(e.code);
+    if (![...keys].some((k) => k.startsWith("Key"))) release();
+  });
+  window.addEventListener("blur", release);
+  document.addEventListener("visibilitychange", release);
+
   function draw() {
-    camera.position.set(25.63, 1.93, position);
+    camera.position.set(x, 1.93, position);
     const theta = heading + yaw,
       phi = elevation + pitch;
     dir.set(
@@ -34,15 +141,21 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
       controls.target.copy(camera.position).addScaledVector(dir, 25),
     );
     slider.value = position;
+    canvas.dataset.eye = [x, position].map((n) => n.toFixed(3)).join(",");
+
     el("pin").setAttribute(
       "transform",
-      "translate(88 " +
-        (33 + ((position - a) * 84) / (b - a)) +
+      "translate(" +
+        (88 + (x - 25.63) * 1.67) +
+        " " +
+        (65 + position * 1.95) +
         ") rotate(" +
         (-theta * 180) / Math.PI +
         ")",
     );
-    const label = Math.round((100 * (position - a)) / (b - a)) + "%";
+    const label = free
+      ? "자유 이동"
+      : Math.round((100 * (position - a)) / (b - a)) + "%";
     if (el("distanceText").textContent !== label)
       el("distanceText").textContent = label;
     refresh();
@@ -54,6 +167,9 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
     then = 0;
   }
   function seek(z) {
+    release();
+    x = 25.63;
+    free = false;
     position = MathUtils.clamp(z, a, b);
     draw();
     if (position >= b) stop();
@@ -69,6 +185,10 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
     if (run) request = requestAnimationFrame(tick);
   }
   play.onclick = () => {
+    if (free) {
+      seek(position);
+      return;
+    }
     if (run) return stop();
     if (position >= b) seek(a);
     run = true;
@@ -93,16 +213,14 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
   el("prev").onclick = () => step(-1);
   el("next").onclick = () => step(1);
   el("aim").onclick = () => {
-    yaw = Math.atan2(-position, 25.63) - heading;
-    pitch = Math.atan2(6, Math.hypot(25.63, position)) - elevation;
+    yaw = Math.atan2(-position, x) - heading;
+    pitch = Math.atan2(6, Math.hypot(x, position)) - elevation;
     draw();
   };
   el("mapStrip").onclick = (e) => {
     const rect = el("mapStrip").getBoundingClientRect();
     stop();
-    seek(
-      a + ((((e.clientY - rect.top) / rect.height) * 150 - 33) * (b - a)) / 84,
-    );
+    seek((((e.clientY - rect.top) / rect.height) * 150 - 65) / 1.95);
   };
   canvas.addEventListener("pointerdown", (e) => {
     if (!enabled) return;
@@ -124,7 +242,7 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
   canvas.addEventListener(
     "wheel",
     (e) => {
-      if (enabled) {
+      if (enabled && !free) {
         e.preventDefault();
         stop();
         seek(position - e.deltaY * 0.012);
@@ -150,6 +268,7 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
     },
     toggle(on) {
       stop();
+      release();
       enabled = on;
       panel.hidden = !on;
       controls.enabled = !on;
@@ -158,6 +277,11 @@ export function streetTour({ camera, controls, canvas, refresh, stepSize }) {
         yaw = pitch = 0;
         seek(a);
       }
+    },
+    faceRoad() {
+      yaw = -1.65;
+      pitch = -0.32;
+      draw();
     },
     station(i) {
       stop();

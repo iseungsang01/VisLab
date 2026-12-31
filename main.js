@@ -27,7 +27,7 @@ const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(36, 1, 0.2, 850),
   ctl = new OrbitControls(cam, r.domElement);
 scene.background = new T.Color(0xd9e6eb);
-scene.fog = new T.FogExp2(0xdce8ec, 0.008);
+scene.fog = new T.FogExp2(0xb9d3e1, 0.008);
 ctl.maxPolarAngle = 2.47;
 ctl.maxDistance = 235;
 ctl.minDistance = 6;
@@ -40,11 +40,37 @@ const skyReady = new Promise((resolve) =>
       ? skyUrl
       : new URL("web/" + skyUrl, document.baseURI).href,
     (t) => {
-      t.mapping = T.EquirectangularReflectionMapping;
-      scene.background = scene.environment = t;
+      // Grade only the visible sky. Retain the original HDR for lighting and reflections.
+      const { data, width, height } = t.image;
+      const sky = new T.DataTexture(
+        data.slice(),
+        width,
+        height,
+        T.RGBAFormat,
+        T.HalfFloatType,
+      );
+      const pixels = sky.image.data;
+      const { fromHalfFloat: unpack, toHalfFloat: pack } = T.DataUtils;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const red = unpack(data[i]),
+          blue = unpack(data[i + 2]);
+        const amount = Math.min(
+          1,
+          Math.max(0, ((blue - red) / (blue + 0.001)) * 2.5),
+        );
+        pixels[i] = pack(red * (1 - 0.54 * amount));
+        pixels[i + 1] = pack(unpack(data[i + 1]) * (1 + 0.04 * amount));
+        pixels[i + 2] = pack(blue * (1 + 0.13 * amount));
+      }
+      sky.flipY = t.flipY;
+      sky.minFilter = sky.magFilter = T.LinearFilter;
+      sky.mapping = t.mapping = T.EquirectangularReflectionMapping;
+      sky.needsUpdate = true;
+      scene.background = sky;
+      scene.environment = t;
       scene.backgroundIntensity = tuning.sky;
       scene.environmentIntensity = 1.08;
-      scene.backgroundRotation.y = scene.environmentRotation.y = 1.8;
+      scene.backgroundRotation.y = scene.environmentRotation.y = 1.25;
       invalidate();
       resolve();
     },
@@ -53,11 +79,11 @@ const skyReady = new Promise((resolve) =>
   ),
 );
 campus(scene, tuning);
-scene.add(new T.HemisphereLight(0xe3eeff, 0xe4dccd, 0.83));
+scene.add(new T.HemisphereLight(0xfffaf1, 0xe4dccd, 1.04));
 const fill = new T.DirectionalLight(0xfff8ef, tuning.fill);
 fill.position.set(-60, 8, 16);
 scene.add(fill);
-const sun = new T.DirectionalLight(0xfff5e3, 3.6);
+const sun = new T.DirectionalLight(0xfff5e3, 3.15);
 sun.position.set(43, 52, -25);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
@@ -81,7 +107,7 @@ function go(i) {
   tour?.toggle(false);
   $("help").textContent =
     i === 6
-      ? "드래그로 둘러보기 · 휠로 이동"
+      ? "WASD 이동 · Shift 빠르게 · 드래그 시선 · 경로 복귀 버튼"
       : i === 1
         ? "파란 번호를 누르면 길 위로 이동합니다"
         : "드래그로 회전 · 스크롤로 확대";
@@ -97,7 +123,7 @@ function go(i) {
     .sub(ctl.target)
     .multiplyScalar(i === 4 ? 1 : Math.max(1, 1 / cam.aspect))
     .add(ctl.target);
-  scene.fog.density = i === 1 ? 0.001 : 0.005;
+  scene.fog.density = i === 1 ? 0.001 : 0.0036;
   ctl.update();
   invalidate();
   document
@@ -190,8 +216,21 @@ ctl.addEventListener("change", () => {
   resolution.motion();
   invalidate();
 });
+window.addEventListener("keydown", (e) => {
+  if (
+    !tour?.enabled &&
+    ["KeyW", "KeyA", "KeyS", "KeyD"].includes(e.code) &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !document.querySelector("dialog[open]") &&
+    !e.target.matches("input,textarea,select,[contenteditable]")
+  )
+    go(6);
+});
 tour = streetTour({
   stepSize: tuning.step,
+  tuning,
   camera: cam,
   controls: ctl,
   canvas: r.domElement,
@@ -267,6 +306,7 @@ if (Object.hasOwn(shots, params.get("cam"))) go(shots[params.get("cam")]);
 if (active === 6) {
   const k = Number(params.get("station"));
   if (Number.isInteger(k) && k >= 1 && k <= 4) tour.station(k - 1);
+  if (params.get("view") === "road") tour.faceRoad();
   if (params.get("play") === "1")
     window.__worldTaste.ready.then(() => {
       if (tour.enabled) $("play").click();

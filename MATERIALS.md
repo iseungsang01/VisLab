@@ -1,4 +1,4 @@
-﻿# Open materials
+# Open materials
 
 The web and offline builds use these CC0 source assets. The texture sets contain diffuse, OpenGL normal and roughness maps resized to 512 pixels. The concrete color map is lightened and desaturated. The sky is a 1K HDR panorama.
 
@@ -13,3 +13,5 @@ The web and offline builds use these CC0 source assets. The texture sets contain
 [Poly Haven license](https://polyhaven.com/license) · [ambientCG license](https://docs.ambientcg.com/license/)
 
 The camera study uses observations from KakaoMap Roadview and SNU gate records. No photographs or map tiles from these services are bundled. The visual checks followed [world-taste](https://github.com/StarKnightt/world-taste) at d135c01. The test reports and comparison captures containing reference photographs stay local.
+
+- [Grass Ground](https://polyhaven.com/a/grass_ground) — Charlotte Baglioni, Poly Haven (CC0), 512 px diffuse, normal and roughness maps.

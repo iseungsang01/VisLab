@@ -13,7 +13,9 @@ export function surface(key, u = 1, v = 1) {
     let done;
     requests.push(new Promise((r) => (done = r)));
     let t = loader.load(
-      url.startsWith("data:") ? url : new URL("web/"+url,document.baseURI).href,
+      url.startsWith("data:")
+        ? url
+        : new URL("web/" + url, document.baseURI).href,
       () => {
         done();
         window.dispatchEvent(new Event("texture-ready"));
@@ -47,7 +49,11 @@ import t22 from "./pbr/asphalt_02_Rough.jpg";
 import t30 from "./pbr/oak_veneer_01_Diffuse.jpg";
 import t31 from "./pbr/oak_veneer_01_nor_gl.jpg";
 import t32 from "./pbr/oak_veneer_01_Rough.jpg";
+import grass from "./pbr/grass_ground_Diffuse.jpg";
+import blades from "./pbr/grass_ground_nor_gl.jpg";
+import rough from "./pbr/grass_ground_Rough.jpg";
 const files = {
+  grass_ground: [grass, blades, rough],
   Metal009: [t00, t01, t02],
   concrete_tiles: [t10, t11, t12],
   asphalt_02: [t20, t21, t22],

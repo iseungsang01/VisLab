@@ -1,4 +1,4 @@
-# VisLab Studio 2.2
+# VisLab Studio 2.3
 
 브라우저에서 부품을 만들고 배치하는 Three.js 기반 3D 편집기입니다. WebGL 2를 지원하는 브라우저에서 [offline/index.html](offline/index.html)을 내려받아 열면 오프라인으로 작동합니다.
 
@@ -6,9 +6,11 @@
 
 ## 정문 앞길 따라 걷기
 
-[자동 이동 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=walk&play=1) · [조감도에서 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=away)
+[1인칭 자유 이동](https://iseungsang01.github.io/VisLab/campus.html?cam=walk) · [버스 앞 시점](https://iseungsang01.github.io/VisLab/campus.html?cam=walk&station=4&view=road) · [자동 이동 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=walk&play=1) · [조감도에서 시작](https://iseungsang01.github.io/VisLab/campus.html?cam=away)
 
 ![정문 앞길](tour-screen.jpg)
+
+WASD로 시선 기준 전후좌우 이동, Shift로 빠르게 이동, 마우스 드래그로 시선을 조절합니다. 자동 이동 도중에도 WASD를 누르면 자유 이동으로 전환합니다. 경로 복귀를 누르면 현재 위치에서 길을 따라 가장 가까운 지점으로 돌아옵니다. 이동 범위는 정문 광장과 도로 주변으로 제한하며 주요 차량과 구조물에 간단한 충돌 판정을 적용합니다.
 
 조감도의 파란 번호를 누르면 한 3D 장면 안에서 눈높이 시점으로 바뀝니다. 자동 이동 중에도 드래그로 주위를 둘러볼 수 있습니다. 정문 보기로 시선을 돌리고 휠, 위치 슬라이더, 이전·다음 버튼으로 구간을 이동하세요. 링크에 cam=walk&station=3을 지정하면 세 번째 위치에서 출발합니다.
 
