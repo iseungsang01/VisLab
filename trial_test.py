@@ -1,9 +1,9 @@
-﻿"""Recheck two fixed-camera profiles and exercise the interactive comparison."""
+"""Recheck the fixed-camera profile and exercise the interactive comparison."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
 
-targets={'cone':[.387,.304,.232],'tower':[.434,.325,.311]}
+targets={'tower':[.434,.325,.311]}
 url=sys.argv[1] if len(sys.argv)>1 else Path('offline/examples.html').resolve().as_uri()
 with sync_playwright() as api:
     browser=api.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--enable-gpu'])
@@ -24,19 +24,21 @@ with sync_playwright() as api:
     page.goto(url)
     for width in [1440,390]:
         page.set_viewport_size(dict(width=width,height=880))
-        for name in ['tower','cone']:
-            page.click('#'+name)
-            page.evaluate("()=>document.querySelector('#photo').decode()")
-            assert page.locator('canvas').count()==2
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-            def frames():
-                return page.evaluate('Array.from(document.querySelectorAll("canvas"),c=>c.toDataURL())')
-            start=frames()
-            page.click('#other')
-            assert all(a!=b for a,b in zip(start,frames()))
-            page.click('#home')
-            assert frames()==start
-            if len(sys.argv)==1:page.screenshot(path=f'checks/{name}-{width}.jpg',full_page=True)
+        page.click('#home')
+        page.evaluate("()=>document.querySelector('#photo').decode()")
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if len(sys.argv)==1:page.screenshot(path=f'checks/tower-{width}.jpg',full_page=True)
+        page.click('#compare')
+        assert page.locator('canvas:visible').count()==2
+        def frames():
+            return page.evaluate('Array.from(document.querySelectorAll("canvas"),c=>c.toDataURL())')
+        start=frames()
+        page.click('#other')
+        assert all(a!=b for a,b in zip(start,frames()))
+        page.click('#home')
+        assert frames()==start
+        page.click('#compare')
+        assert page.locator('#photo').is_visible()
     assert not errors,errors
     browser.close()
     print('PASS')

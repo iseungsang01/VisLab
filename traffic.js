@@ -1,4 +1,4 @@
-﻿// Cross sections in metres: height, half-width, rear and front extents, corner radius, crown.
+// Cross sections in metres: height, half-width, rear and front extents, corner radius, crown.
 import * as T from "three";
 function shell(rows) {
   const pts = [],
@@ -271,8 +271,8 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
   }
   car(20, tuning.carZ, 0x47525c);
   car(14.7, -21, 0xc0bdb8);
-  const green = 0x329229;
-  function bus(x, z) {
+  function bus(x, z, shuttle = false) {
+    const green = shuttle ? 0xdfdfda : 0x329229;
     for (const g of [lower, glass, cap])
       obj(g, g === glass ? 0x17252a : green, x, 0, z, 1, 1, 1);
     obj(paint, green, x, 3.2, z - 0.796, 1.87, 0.186, 4.68);
@@ -362,6 +362,13 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
       obj(paint, black, ...p(1.282, 2.124, 4.194), 0.14, 0.54, 0.181);
       obj(paint, 0xab2925, ...p(0.953, 0.877, -4.265), 0.139, 0.642, 0.063);
     }
+    if (shuttle) {
+      for (const side of [-1, 1]) {
+        box(0x277e9c, x + side * 1.159, 0.969, z, 0.019, 0.393, 7.786);
+        box(0x235773, x + side * 1.171, 1.175, z, 0.019, 0.077, 7.786);
+      }
+      return;
+    }
     // A locally drawn route display keeps reference photographs out of the distribution.
     const c = document.createElement("canvas");
     c.width = 512;
@@ -416,18 +423,18 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
       0.448,
       x + 1.175,
       0.875,
-      z + 0.17,
+      z - 0.13,
       Math.PI / 2,
     );
     lettering(
       "서울대학교   ·   중앙대",
       "#effcdb",
       57,
-      2.781,
+      2.24,
       0.308,
       x + 1.176,
       0.529,
-      z + 0.17,
+      z - 0.13,
       Math.PI / 2,
     );
     lettering(
@@ -451,6 +458,6 @@ export function traffic({ scene, obj, box, paint, pane, round, tire, tuning }) {
     scene.add(sign);
   }
   bus(20.3, tuning.busZ);
-  bus(-9, 27.36);
+  bus(-9, 27.36, true);
   return finishes;
 }

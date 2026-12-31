@@ -64,8 +64,8 @@ export function campus(scene, tuning = defaults) {
   const box = (...v) => obj(cube, ...v);
   const stone = 0xe2ded1,
     slate = 0x555658,
-    steel = 0xf5f4ed;
-  const metal = new T.BoxGeometry();
+    steel = 0xf8f6e9;
+  const metal = new RoundedBoxGeometry(1, 1, 1, 1, 0.009);
   function gate() {
     const box = (c, ...v) => obj(metal, c, ...v);
     for (let z of [-1.18, 1.18]) {
@@ -111,6 +111,71 @@ export function campus(scene, tuning = defaults) {
     box(steel, 8.17, 19.18, 0, 1.04, 1.02, 2.5);
   }
   gate();
+  // The top crosspieces connect the paired columns. Panel breaks wrap the returns.
+  for (const z of [-1.18, 1.18]) {
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 10; i++) {
+        const p = 0.63 + i;
+        for (let sign of [-1, 1])
+          box(
+            0x868784,
+            side * p,
+            10.58 - p,
+            z + sign * 0.524,
+            0.018,
+            1.16,
+            0.009,
+            0,
+            0,
+            (-side * Math.PI) / 4,
+          );
+      }
+    }
+    for (let level of [14.3, 16.45, 19.18]) {
+      box(0xa3a096, 10.32, level - 0.465, z, 1.28, 0.026, 1.053);
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const z of [-2.45, -1.5, 1.5, 2.45]) {
+      box(0xd0cec2, 11 * side, 1.183, z, 0.524, 0.061, 0.524);
+      box(0x97968d, 11 * side, 0.12, z, 0.586, 0.14, 0.586);
+    }
+  }
+  // Low stone retaining wall along the wooded edge of the plaza.
+  for (let j = 0; j < 23; j++) {
+    const z = -29 + 1.97 * j;
+    for (let k = 0; k < 3; k++)
+      box(
+        [0xbdb4a1, 0xc8beab, 0xc9c1b4, 0xbab39e][(j + 3 * k) % 4],
+        -17.65,
+        0.26 + k * 0.436,
+        z,
+        0.52,
+        0.427,
+        1.955,
+      );
+    box(0xe1d9c7, -17.65, 1.385, z, 0.64, 0.095, 1.968);
+  }
+  for (let j = 0; j < 48; j++) {
+    const z = -29 + j * 1.26;
+    box(j % 3 === 0 ? 0x92887b : 0xa6a092, 17.68, 0.06, z, 0.39, 0.026, 1.247);
+    for (let i = 0; i < 4; i++)
+      box(0x514f4a, 17.57 + 0.07 * i, 0.076, z, 0.024, 0.01, 1.19);
+  }
+  // Worn pink route stripe, broken at the crossing.
+  for (let j = 0; j < 49; j++) {
+    const z = -29 + j * 0.94;
+    box(
+      [0xc56e92, 0xbd748b, 0xc68097][j % 3],
+      23.45,
+      0.034,
+      z,
+      0.31,
+      0.004,
+      0.937,
+    );
+  }
+
   box(0x656771, 22, 0, 0, 8, 0.045, 63);
   box(0xf4ad3c, 18.67, 0.035, 0, 0.16, 0.02, 62);
   for (let side of [-1, 1])
@@ -198,8 +263,8 @@ export function campus(scene, tuning = defaults) {
   const plaza = new T.Mesh(
     new T.PlaneGeometry(36, 62),
     new T.MeshStandardMaterial({
-      ...surface("concrete_tiles", 6, 10),
-      color: 0xacaea9,
+      ...surface("concrete_tiles", 10, 18),
+      color: 0xaaaeb1,
       roughness: 0.87,
     }),
   );
@@ -357,7 +422,7 @@ export function campus(scene, tuning = defaults) {
     new T.PlaneGeometry(8, 63),
     new T.MeshStandardMaterial({
       ...surface("asphalt_02", 2, 14),
-      color: 0xaaa5a3,
+      color: 0x9f999a,
       roughness: 0.97,
     }),
   );
@@ -365,6 +430,15 @@ export function campus(scene, tuning = defaults) {
   road.position.set(22, 0.029, 0);
   road.receiveShadow = true;
   scene.add(road);
+  for (let i = 0; i < 36; i++) {
+    const z = -33 + i * 1.38;
+    tree(-25 + Math.cos(i * 13) * 2, z, 12 + 5 * Math.cos(i * 3.21));
+  }
+  for (let i = 0; i < 95; i++) {
+    const x = i * 1.34 - 61;
+    tree(x, 72 + 9 * Math.sin(i * 2.37), 8 + 6 * Math.sin(i * 1.41));
+    tree(x, 90 + 4 * Math.cos(i * 0.72), 18 + 9 * Math.cos(i * 2.137));
+  }
   plant();
   const foliage = new T.InstancedMesh(
     new T.PlaneGeometry(),
@@ -416,6 +490,17 @@ export function campus(scene, tuning = defaults) {
     );
   }
   land.computeVertexNormals();
+  const ridge = new T.Mesh(
+    land,
+    new T.MeshLambertMaterial({
+      color: 0x849f8e,
+      map: surface("grass_ground", 47, 15).map,
+    }),
+  );
+  ridge.rotation.y = Math.PI;
+  ridge.scale.y = 0.77;
+  scene.add(ridge);
+
   scene.add(
     new T.Mesh(
       land,
@@ -497,7 +582,15 @@ export function campus(scene, tuning = defaults) {
   for (let z of [-26, tuning.lampZ, 6, 23])
     for (let x of [-16, 16]) {
       obj(cyl, slate, x, 3.42, z, 0.09, 6.84, 0.09);
-      box(slate, x, 6.84, z, 0.23, 0.11, 1.65);
+      box(slate, x, 6.84, z, 0.114, 0.088, 1.65);
+      obj(cyl, 0x56606a, x, 0.34, z, 0.167, 0.56, 0.167);
+      box(0x646865, x, 0.105, z, 0.39, 0.11, 0.39);
+      for (const s of [-1, 1]) {
+        box(0x464e54, x, 6.939, z + s * 0.624, 0.255, 0.132, 0.439);
+        box(0xdddcd5, x, 6.866, z + s * 0.624, 0.252, 0.023, 0.421);
+        box(0x515860, x, 6.684, z + s * 0.27, 0.087, 0.55, 0.082, s * 0.81);
+      }
+      box(0x464d51, x, 6.959, z, 0.09, 0.79, 0.09);
     }
   // All parts share instanced geometry, including tyres, pillars and clothing.
   const tire = new T.CylinderGeometry(1, 1, 1, 36),
@@ -517,11 +610,35 @@ export function campus(scene, tuning = defaults) {
   for (let j = 0; j < 11; j++)
     box(0xf7f4e8, 19.25 + j * 0.59, 0.048, 21, 0.34, 0.016, 3.1);
   const pine = tuning.pineZ;
+  // Horizontal branches with space between the tiers.
+
+  // Planted island in the paving, beside the crosswalk.
+  for (const [r, y, color] of [
+    [2.91, 0.105, 0xa7a499],
+    [2.72, 0.124, 0x648043],
+  ]) {
+    const disk = new T.Mesh(
+      new T.CylinderGeometry(r, r, 0.12, 54),
+      new T.MeshStandardMaterial({ color }),
+    );
+    disk.position.set(12, y, pine - 0.36);
+    disk.scale.z = 0.71;
+    disk.receiveShadow = true;
+    scene.add(disk);
+  }
+  for (let j = 0; j < 6; j++) {
+    const z = 19.1 + j * 1.87;
+    obj(cyl, 0x3a4547, 16.99, 0.479, z, 0.081, 0.86, 0.081);
+    for (const y of [0.667, 0.78])
+      obj(cyl, 0xe8b850, 16.99, y, z, 0.087, 0.052, 0.087);
+    contact(16.99, z, 0.45, 0.43);
+  }
+
   obj(cyl, 0x563c32, 12, 2.45, pine, 0.29, 5, 0.29, 0, 0, 0.12);
   for (let k = 0; k < 14; k++) {
     const a = k * 2.4,
-      d = 1 + (1.75 * (k % 5)) / 4,
-      h = 4.2 + k * 0.17;
+      d = 3.05 - k * 0.129,
+      h = 4.45 + Math.floor(k / 4) * 1.28 + 0.19 * Math.sin(k * 7);
     const dx = d * Math.cos(a),
       dz = d * Math.sin(a);
     const delta = new T.Vector3(dx, h - 3.3, dz);
@@ -552,7 +669,7 @@ export function campus(scene, tuning = defaults) {
           h + 0.22 * Math.sin(q),
           pine + dz + Math.sin(angle) * 0.83,
           2.46,
-          1.33,
+          1.03,
           angle + j * 1.047,
         );
     }
@@ -667,6 +784,7 @@ export function campus(scene, tuning = defaults) {
     if (i % 3 === 0) part(0x282930, 0, 1.149, -0.163, 0.182, 0.246, 0.1);
     contact(x, z, 0.73, 0.79);
   }
+  seed = 143;
   for (let i = 0; i < tuning.crowd; i++) {
     const x = rand() * 16 - 15,
       z = rand() * 55 - 28;

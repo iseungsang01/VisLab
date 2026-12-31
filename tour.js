@@ -35,7 +35,8 @@ export function streetTour({
     [14.7, -21, 1.33, 2.55],
     [10, 0, 3.15, 2.1],
     [-9.6, 0, 3.05, 2.1],
-    [12, tuning.pineZ, 0.72, 0.75],
+    [12, tuning.pineZ - 0.36, 2.93, 2.09],
+    [-17.65, -7.34, 0.6, 22.75],
   ];
   for (const side of [-1, 1]) {
     for (const z of [-26, tuning.lampZ, 6, 23])
@@ -43,6 +44,7 @@ export function streetTour({
     for (const z of [-2.45, -1.5, 1.5, 2.45])
       solids.push([11 * side, z, 0.55, 0.55]);
   }
+  for (let i = 0; i < 6; i++) solids.push([16.99, 19.1 + i * 1.87, 0.34, 0.34]);
   const blocked = (px, pz) =>
     solids.some(
       ([cx, cz, w, d]) => Math.abs(px - cx) < w && Math.abs(pz - cz) < d,

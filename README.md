@@ -1,6 +1,6 @@
-# VisLab 3D Review · 2.5
+# VisLab 3D Review · 2.6
 
-[첨성대와 안전콘 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.4.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
+[경주 첨성대 3D 비교](https://iseungsang01.github.io/VisLab/examples.html) · [검증 기록](TRIALS.md) · [검수 전후 비교](https://iseungsang01.github.io/VisLab/skill.html) · [스킬 ZIP](https://github.com/iseungsang01/VisLab/releases/download/v2.6.0/vislab-3d-review.zip) · [서울대 정문에서 걷기](https://iseungsang01.github.io/VisLab/campus.html) · [버스 앞에서 보기](https://iseungsang01.github.io/VisLab/campus.html?view=road)
 
 [vislab-3d-review](skills/vislab-3d-review/SKILL.md)는 사용자 사진과 편집 가능한 3D 장면을 비교하고 수정 결과를 다시 확인하는 Codex 스킬입니다. ZIP에서 풀어낸 vislab-3d-review 폴더를 ~/.codex/skills/ 아래에 복사하고 새 세션에서 프로젝트와 참고 사진을 준비합니다.
 

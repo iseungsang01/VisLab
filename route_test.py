@@ -71,7 +71,7 @@ with sync_playwright() as p:
     load('?cam=walk&view=road')
     if len(sys.argv)==1:t.screenshot(path='road-view.jpg',quality=94)
     assert move('w')[1]<-.3
-    move('w',2100)
+    move('w',2700)
     t.mouse.move(600,400)
     t.mouse.down()
     t.mouse.move(334,400)

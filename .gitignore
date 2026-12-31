@@ -40,9 +40,12 @@
 !/tour-screen.jpg
 !/route-evaluation.json
 
+!/grounds.js
 !/trials.js
 !/trial-page.html
 !/examples.html
 !/trials/
 !/TRIALS.md
 !/trial_test.py
+
+/trials/cone.jpg

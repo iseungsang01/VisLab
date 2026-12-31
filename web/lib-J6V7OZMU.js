@@ -1,4 +1,4 @@
-import{A as w,D as B,F as j,G as z,H as W,T as C}from"./lib-CTYA7JNV.js";var L=class{parse(S){let o="",u=0,v=0,A=0,n=new j,b=new C,d=new j,M=new B,y=[];function N(e){let m=0,x=0,l=0,f=e.geometry,t=new z,i=f.getAttribute("position"),a=f.getAttribute("normal"),p=f.getAttribute("uv"),V=f.getIndex();if(o+="o "+e.name+`
+import{A as w,D as B,F as j,G as z,H as W,T as C}from"./lib-YVNDL2UV.js";var L=class{parse(S){let o="",u=0,v=0,A=0,n=new j,b=new C,d=new j,M=new B,y=[];function N(e){let m=0,x=0,l=0,f=e.geometry,t=new z,i=f.getAttribute("position"),a=f.getAttribute("normal"),p=f.getAttribute("uv"),V=f.getIndex();if(o+="o "+e.name+`
 `,e.material&&e.material.name&&(o+="usemtl "+e.material.name+`
 `),i!==void 0)for(let r=0,s=i.count;r<s;r++,m++)n.fromBufferAttribute(i,r),n.applyMatrix4(e.matrixWorld),o+="v "+n.x+" "+n.y+" "+n.z+`
 `;if(p!==void 0)for(let r=0,s=p.count;r<s;r++,l++)M.fromBufferAttribute(p,r),o+="vt "+M.x+" "+M.y+`

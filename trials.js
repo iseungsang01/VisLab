@@ -1,3 +1,4 @@
+import { grounds } from "./grounds.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -5,8 +6,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const params = new URLSearchParams(location.search),
   $ = (id) => document.getElementById(id);
 const capture = params.has("capture");
-let name = params.get("case") === "cone" ? "cone" : "tower",
-  views = [];
 const assets = location.pathname.includes("/offline/")
   ? "../trials/"
   : "trials/";
@@ -143,7 +142,7 @@ function stonework(add, stage) {
           0.001 * Math.sin(theta * 162 + height * 126);
         p.setXYZ(i, rad * Math.sin(theta), height, rad * Math.cos(theta));
         const f =
-          (0.91 + 0.13 * Math.sin(theta * 65 + height * 110)) *
+          (0.88 + 0.18 * Math.sin(theta * 65 + height * 110)) *
           (stage === 2 &&
           p.getZ(i) * Math.cos(theta) + p.getX(i) * Math.sin(theta) <
             ry(height) - 0.008
@@ -187,7 +186,7 @@ function stonework(add, stage) {
     const tex = grain(83, 97);
     material.map = tex;
     material.bumpMap = tex;
-    material.bumpScale = 0.002;
+    material.bumpScale = 0.0031;
     const pos = geo.attributes.position;
     for (let j = 0; j < pos.count; j++)
       geo.attributes.uv.setXY(
@@ -215,79 +214,6 @@ function stonework(add, stage) {
     }
   }
   add(geo, 0, 0, 0, material);
-}
-function product(add, mat, stage) {
-  if (stage === 2) {
-    const path = new T.Shape(),
-      w = 0.347,
-      r = 0.046;
-    path.moveTo(-w + r, -w);
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2;
-      path.absarc(
-        Math.sign(Math.cos(a - 0.78)) * (w - r),
-        Math.sign(Math.sin(a - 0.78)) * (w - r),
-        r,
-        a - Math.PI / 2,
-        a,
-        false,
-      );
-    }
-    path.closePath();
-    add(
-      new T.ExtrudeGeometry(path, {
-        depth: 0.012,
-        bevelSize: 0.004,
-        bevelThickness: 0.005,
-        bevelSegments: 4,
-      }),
-      0,
-      0.017,
-      0,
-    ).rotation.x = -Math.PI / 2;
-    mat.color.setHex(0xff5c06);
-  } else add(new RoundedBoxGeometry(0.66, 0.023, 0.66, 5, 0.009), 0, 0.0115, 0);
-  const points =
-    stage === 2
-      ? [
-          [0.273, 0.016],
-          [0.269, 0.024],
-          [0.266, 0.031],
-          [0.265, 0.053],
-          [0.181, 0.512],
-          [0.092, 0.968],
-          [0.094, 0.985],
-          [0.086, 0.995],
-          [0.076, 1],
-          [0.06, 1],
-          [0.052, 0.996],
-          [0.05, 0.985],
-          [0.055, 0.953],
-          [0.198, 0.047],
-        ]
-      : [
-          [0.254, 0.018],
-          [0.248, 0.024],
-          [0.241, 0.031],
-          [0.235, 0.048],
-          [0.094, 0.976],
-          [0.091, 0.987],
-          [0.086, 0.994],
-          [0.079, 0.998],
-          [0.059, 1],
-          [0.051, 0.997],
-          [0.05, 0.985],
-          [0.055, 0.953],
-          [0.188, 0.047],
-        ];
-  add(
-    new T.LatheGeometry(
-      points.map((p) => new T.Vector2(...p)),
-      96,
-    ),
-  );
-  mat.side = T.DoubleSide;
-  mat.roughness = 0.24;
 }
 function measure(scene, group, floor, camera, renderer) {
   const old = scene.background;
@@ -328,12 +254,11 @@ function measure(scene, group, floor, camera, renderer) {
   return ratios;
 }
 
-function model(kind, stage) {
-  const tower = kind === "tower",
-    group = new T.Group();
+function model(stage, refresh) {
+  const group = new T.Group();
   const scene = new T.Scene();
   scene.add(group);
-  scene.background = new T.Color(tower ? 0x96bde4 : 0x96928c);
+  scene.background = new T.Color(0x96bde4);
   const hemi = new T.HemisphereLight(0xfffaff, 0xd4c6aa, 1.63);
   const sun = new T.DirectionalLight(0xfff2d8, 2.56);
   sun.position.set(-5, 7, 5);
@@ -351,8 +276,8 @@ function model(kind, stage) {
   sun.shadow.bias = -0.00012;
   scene.add(hemi, sun);
   const mat = new T.MeshStandardMaterial({
-    color: tower ? 0xbba783 : 0xff5309,
-    roughness: tower ? 0.96 : 0.38,
+    color: 0xbba783,
+    roughness: 0.96,
   });
   function add(g, x = 0, y = 0, z = 0, m = mat) {
     const part = new T.Mesh(g, m);
@@ -363,159 +288,133 @@ function model(kind, stage) {
   }
   const floor = new T.Mesh(
     new T.PlaneGeometry(80, 80),
-    new T.MeshStandardMaterial({ color: tower ? 0xbfa98a : 0x807e7a }),
+    new T.MeshStandardMaterial({ color: 0xbfa98a }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
   if (stage === 2) {
-    const dirt = grain(170, 61);
+    const dirt = grain(170, 98);
     dirt.repeat.set(135, 135);
     floor.material.map = dirt;
     floor.material.bumpMap = dirt;
     floor.material.bumpScale = 0.00086;
-    if (!tower) {
-      sun.position.set(-5, 8, 6);
-      sun.intensity = 3.43;
-      hemi.intensity = 1.17;
-    }
   }
-  if (stage > 0) {
-    if (tower) stonework(add, stage);
-    else product(add, mat, stage);
-  } else if (tower) {
+  if (stage > 0) stonework(add, stage);
+  else {
     add(new T.BoxGeometry(0.535, 0.043, 0.535), 0, 0.0215, 0).rotation.y = 0.41;
     add(new T.CylinderGeometry(0.162, 0.266, 0.86, 48), 0, 0.473);
     add(new T.BoxGeometry(0.328, 0.074, 0.328), 0, 0.94, 0).rotation.y = 0.61;
-  } else {
-    add(new T.BoxGeometry(0.63, 0.028, 0.63), 0, 0.014, 0);
-    add(new T.CylinderGeometry(0.048, 0.264, 0.972, 48), 0, 0.514);
   }
-  return { scene, group, floor };
+  const park = stage === 2 ? grounds(scene, floor, sun, hemi, refresh) : null;
+  return { scene, group, floor, park, sun, hemi };
 }
-function setup(holder, kind, stage) {
-  const tower = kind === "tower",
-    renderer = new T.WebGLRenderer({
-      antialias: true,
-      preserveDrawingBuffer: true,
-    });
+function setup(holder, stage) {
+  const renderer = new T.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
   const canvas = renderer.domElement;
   holder.append(canvas);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const { scene, group, floor } = model(kind, stage);
-  const camera = new T.PerspectiveCamera(tower ? 24 : 28, 1, 0.01, 100);
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  const { scene, group, floor, park, sun, hemi } = model(stage, draw);
+  const camera = new T.PerspectiveCamera(24, 1, 0.01, 100);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.enableZoom = false;
-  controls.minPolarAngle = 0.15;
-  controls.maxPolarAngle = Math.PI * 0.53;
-  controls.target.set(0, tower ? 0.53 : 0.36, 0);
-  camera.position.set(0, tower ? 0.21 : 2.15, tower ? 3.04 : 3.16);
+  controls.minPolarAngle = 0.19;
+  controls.maxPolarAngle = Math.PI * 0.54;
+  controls.target.set(0, 0.53, 0);
+  camera.position.set(0, 0.21, 3.04);
   controls.update();
   controls.saveState();
   function draw() {
     const w = holder.clientWidth,
       h = holder.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(devicePixelRatio, 2);
-    renderer.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
+    const ratio = Math.min(devicePixelRatio, 2);
+    if (
+      canvas.width !== Math.round(w * ratio) ||
+      canvas.height !== Math.round(h * ratio)
+    )
+      renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     camera.aspect = w / h;
     camera.fov = T.MathUtils.radToDeg(
       2 *
         Math.atan(
-          Math.tan(T.MathUtils.degToRad((tower ? 24 : 28) / 2)) *
-            Math.max(1, (tower ? 0.652 : 1.333) / camera.aspect),
+          Math.tan(T.MathUtils.degToRad(12)) *
+            Math.max(1, 0.652 / camera.aspect),
         ),
     );
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
-  const dispose = () => {
-    controls.dispose();
-    scene.traverse((o) => {
-      o.geometry?.dispose();
-      o.material?.map?.dispose();
-      o.material?.dispose();
-    });
-    renderer.dispose();
-    renderer.forceContextLoss();
-    canvas.remove();
-  };
   return {
     draw,
     controls,
     camera,
-    dispose,
-    ratios: () => measure(scene, group, floor, camera, renderer),
+    ratios() {
+      const fog = scene.fog;
+      if (park) park.visible = false;
+      scene.fog = null;
+      const ratios = measure(scene, group, floor, camera, renderer);
+      scene.fog = fog;
+      if (park) park.visible = true;
+      return ratios;
+    },
   };
 }
-function show(kind) {
-  if (views.length && name === kind) return;
-  views.forEach((v) => v.dispose());
-  name = kind;
-  if (capture) {
-    document.body.className = "capture";
-    views = [setup(document.body, name, Number(params.get("stage") || 0))];
-  } else {
-    $("photo").src = assets + name + ".jpg";
-    for (const id of ["tower", "cone"])
-      $(id).setAttribute("aria-pressed", id === name);
-    views = [setup($("left"), name, 0), setup($("right"), name, 2)];
-  }
-  if (!capture) {
-    const tower = name === "tower";
-    $("photo").alt = tower ? "경주 첨성대 사진" : "주황색 30cm 안전콘 사진";
-    $("metric").textContent =
-      "세 지점의 평균 너비 비율 오차　" +
-      (tower ? "2.37 → 0.33%p" : "3.90 → 0.40%p");
-    $("notes").innerHTML = tower
-      ? "<b>돌을 쌓고 창을 열어도, 창 안이 밝으면 벽처럼 보입니다.</b><p>처음에는 원뿔대 하나로 몸통을 만들었습니다. 돌을 단별로 쌓고 가운데 단의 일부를 비웠지만 안쪽 돌이 햇빛을 받아 창이 잘 보이지 않았습니다. 안쪽 면을 어둡게 하고 창틀을 맞춘 뒤 옆면에서 깊이를 확인했습니다.</p>"
-      : "<b>끝이 뾰족한 원뿔에서 속이 빈 제품으로</b><p>사진 속 안전콘은 윗면에 구멍이 있고 몸통 아래가 받침으로 부드럽게 이어집니다. 단면을 회전해 입구 안쪽까지 만들고, 아래 폭을 넓힌 뒤 받침 모서리를 둥글게 다듬었습니다.</p>";
-    $("notes").innerHTML +=
-      "<details><summary>측정 방법과 한계</summary>물체 아래에서 높이의 40%, 60%, 80%에 해당하는 세 줄의 너비를 전체 물체 높이로 나눴습니다. 사진과 모델의 비율 차이를 절댓값으로 평균했습니다. 사진은 " +
-      (tower ? "외곽을 눈으로 읽은 근삿값" : "주황색 영역을 추출한 값") +
-      '입니다. 모델은 1440 × 900 고정 시점에서 그림자를 제외하고 측정했습니다. 이 세 지점은 모델 수정에도 사용했습니다. 수치는 재질·배경·뒷면의 정확도를 나타내지 않습니다. 사진에서 보이지 않는 구조는 추정했습니다. <a href="https://github.com/iseungsang01/VisLab/blob/v2.5.0/TRIALS.md">측정 기록 ↗</a></details>';
-    $("credits").innerHTML = tower
-      ? '<a href="https://commons.wikimedia.org/wiki/File:Cheomseongdae_첨성대.jpg">Cheomseongdae 첨성대</a> · Mosbatho / Wikimedia Commons · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 960px 축소본 · 모형은 사진을 참고한 독립 제작물입니다.'
-      : '<a href="https://commons.wikimedia.org/wiki/File:Small-Traffic-Cone-Raw.jpg">Small Traffic Cone Raw</a> · Michael Malak / Wikimedia Commons · Public domain · 960px 축소본';
-  }
-  const active = views.at(-1);
-  function sync() {
-    for (const v of views) {
-      if (v !== active) {
-        v.camera.position.copy(active.camera.position);
-        v.camera.quaternion.copy(active.camera.quaternion);
-      }
-      v.draw();
-    }
-  }
-  active.controls.addEventListener("change", sync);
-  if (views.length > 1) views[0].controls.enabled = false;
-  $("home").onclick = () => {
-    active.controls.reset();
-    sync();
-  };
-  $("other").onclick = () => {
-    const p = active.camera.position;
-    active.controls.reset();
-    const z = p.z;
-    p.set(z, p.y, 0);
-    active.controls.update();
-    sync();
-  };
-  if (params.has("side")) $("other").click();
-  sync();
-  if (capture) {
-    window.ratios = active.ratios();
-    sync();
-  }
-}
-$("cone").onclick = () => show("cone");
-$("tower").onclick = () => show("tower");
 if (capture) {
+  document.body.className = "capture";
   document.body.style.height = "100vh";
+} else {
+  $("photo").src = assets + "tower.jpg";
+  if (assets.startsWith("..")) $("back").href = "../skill.html";
 }
-if (assets.startsWith("..")) $("back").href = "../skill.html";
-show(name);
-window.onresize = () => views.forEach((v) => v.draw());
+const active = setup(
+  capture ? document.body : $("right"),
+  capture ? Number(params.get("stage") ?? 2) : 2,
+);
+let first = null;
+function sync() {
+  if (first && !$("left").hidden) {
+    first.camera.position.copy(active.camera.position);
+    first.camera.quaternion.copy(active.camera.quaternion);
+    first.draw();
+  }
+  active.draw();
+}
+active.controls.addEventListener("change", sync);
+$("home").onclick = () => {
+  active.controls.reset();
+  sync();
+};
+$("other").onclick = () => {
+  active.controls.reset();
+  active.camera.position.set(3.04, 0.21, 0);
+  active.controls.update();
+  sync();
+};
+$("compare").onclick = () => {
+  const open = $("left").hidden;
+  $("left").hidden = !open;
+  $("ref").hidden = open;
+  $("compare").setAttribute("aria-pressed", open);
+  $("compare").textContent = open ? "참고 사진 보기" : "첫 모델 보기";
+  $("caption").textContent = open ? "첫 모델" : "참고 사진";
+  if (!first) {
+    first = setup($("left"), 0);
+    first.controls.enabled = false;
+  }
+  sync();
+};
+if (params.has("side")) $("other").click();
+sync();
+if (capture) {
+  window.ratios = active.ratios();
+  sync();
+}
+window.onresize = sync;

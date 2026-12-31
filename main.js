@@ -69,7 +69,7 @@ const skyReady = new Promise((resolve) =>
       scene.background = sky;
       scene.environment = t;
       scene.backgroundIntensity = tuning.sky;
-      scene.environmentIntensity = 1.08;
+      scene.environmentIntensity = 0.83;
       scene.backgroundRotation.y = scene.environmentRotation.y = 1.25;
       invalidate();
       resolve();
@@ -81,10 +81,10 @@ const skyReady = new Promise((resolve) =>
 campus(scene, tuning);
 scene.add(new T.HemisphereLight(0xfffaf1, 0xe4dccd, 1.04));
 const fill = new T.DirectionalLight(0xfff8ef, tuning.fill);
-fill.position.set(-60, 8, 16);
+fill.position.set(-32, 22, -56);
 scene.add(fill);
-const sun = new T.DirectionalLight(0xfff5e3, 3.15);
-sun.position.set(43, 52, -25);
+const sun = new T.DirectionalLight(0xfff5e3, 3.38);
+sun.position.set(41, 58, 25);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
   left: -44,
@@ -94,7 +94,8 @@ Object.assign(sun.shadow.camera, {
   far: 170,
 });
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.normalBias = 0.045;
+sun.shadow.normalBias = 0.022;
+sun.shadow.bias = -0.00008;
 scene.add(sun);
 
 let active = 6,
@@ -228,12 +229,6 @@ function invalidate() {
   requestDraw();
 }
 $("reset").onclick = () => go(active);
-$("light").onclick = () => {
-  sun.position.x *= -1;
-  sun.position.z *= -1;
-  r.shadowMap.needsUpdate = true;
-  invalidate();
-};
 $("photo").onclick = () => {
   quality(false);
   draw();

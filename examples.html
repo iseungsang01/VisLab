@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>VisLab · 사진에서 3D까지</title>
+    <title>VisLab · 경주 첨성대</title>
     <style>
       * {
         box-sizing: border-box;
@@ -129,34 +129,58 @@
         width: 100vw;
         height: 100vh;
       }
+      [hidden] {
+        display: none !important;
+      }
+      figcaption {
+        height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      main {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+        gap: 15px;
+      }
+      .frame {
+        height: clamp(420px, 60vh, 740px);
+      }
+      #photo {
+        object-fit: contain;
+      }
+      #left canvas {
+        cursor: default;
+      }
+      h1 {
+        font-size: clamp(27px, 2.5vw, 40px);
+        margin: 18px 0 0;
+      }
+      nav {
+        gap: 6px;
+      }
       @media (max-width: 760px) {
         body {
           font-size: 14px;
         }
-        button {
-          padding: 7px 11px;
+        header {
+          padding: 14px 0;
+        }
+        b {
+          font-size: 17px;
         }
         main {
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
+          display: flex;
+          flex-direction: column-reverse;
         }
         .frame {
-          height: 24vh;
+          height: 46vh;
         }
-        figure:last-child {
-          grid-column: span 2;
+        figure:first-child .frame {
+          height: 30vh;
         }
-        figure:last-child .frame {
-          height: 34vh;
-        }
-        figcaption {
-          font-size: 12px;
-        }
-        header {
-          padding: 12px 0;
-        }
-        h1 {
-          margin-top: 16px;
+        button {
+          font-size: 13px;
+          padding: 7px 10px;
         }
       }
     </style>
@@ -164,28 +188,22 @@
   <body>
     <header>
       <b>◈ VisLab　 /　 3D Review</b
-      ><a href="skill.html" id="back">서울대 정문 사례 ↗</a>
+      ><a id="back" href="skill.html">서울대 정문 사례 ↗</a>
     </header>
-    <h1>사진 한 장으로 어디까지 고칠 수 있을까?</h1>
-    <p>
-      실제 사진 옆에 같은 시점에서 본 첫 모델과 수정 모델을 놓았습니다. 3D
-      모델을 드래그해 다른 각도에서도 살펴보세요.
-    </p>
-    <nav>
-      <button id="tower">01　첨성대</button
-      ><button id="cone">02　안전콘</button>
-    </nav>
+    <h1>경주 첨성대</h1>
     <main>
       <figure>
-        <figcaption>참고 사진</figcaption>
-        <div class="frame"><img id="photo" alt="참고 사진" /></div>
+        <figcaption>
+          <span id="caption">참고 사진</span> ·
+          <button id="compare" aria-pressed="false">첫 모델 보기</button>
+        </figcaption>
+        <div id="ref" class="frame">
+          <img id="photo" alt="경주 첨성대 사진" />
+        </div>
+        <div class="frame" id="left" hidden></div>
       </figure>
       <figure>
-        <figcaption>첫 모델</figcaption>
-        <div class="frame" id="left"></div>
-      </figure>
-      <figure>
-        <figcaption>수정 모델 · 드래그로 회전</figcaption>
+        <figcaption>3D 모델 · 드래그로 회전</figcaption>
         <div class="frame" id="right"></div>
       </figure>
     </main>
@@ -193,11 +211,33 @@
       <nav>
         <button id="home">사진 시점</button><button id="other">옆면</button>
       </nav>
-      <span id="metric"></span>
+      <span>세 지점의 평균 너비 비율 오차　2.23 → 0.33%p</span>
     </section>
-    <article id="notes"></article>
-    <footer id="credits"></footer>
-    <script>if(location.protocol==="file:")location.replace("offline/examples.html"+location.search)</script><script type="module" src="./web/trials-G7XBC4MQ.js"></script>
+    <article>
+      <strong>돌과 돌 사이, 그리고 그늘</strong>
+      <p>
+        사진을 따라 석재를 단별로 쌓고 창 안쪽에 깊이를 더했습니다. 돌 사이의
+        그늘과 흙마당에 드리운 그림자를 사진과 비교해 보세요.
+      </p>
+      <details>
+        <summary>측정 방법과 한계</summary>
+        사진과 렌더에서 전체 높이의 40%, 60%, 80% 지점의 너비를 높이로 나눠
+        비교했습니다. 형태 보정에 사용한 세 지점의 수치입니다. 마당과 주변 식생,
+        능선은 사진을 바탕으로 추정했고, 태양 위치는 연출한 값입니다.
+        <a href="https://github.com/iseungsang01/VisLab/blob/v2.6.0/TRIALS.md"
+          >측정 기록 ↗</a
+        >
+      </details>
+    </article>
+    <footer>
+      <a href="https://commons.wikimedia.org/wiki/File:Cheomseongdae_첨성대.jpg"
+        >Cheomseongdae 첨성대</a
+      >
+      · Mosbatho / Wikimedia Commons ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ·
+      960px 축소본
+    </footer>
+    <script>if(location.protocol==="file:")location.replace("offline/examples.html"+location.search)</script><script type="module" src="./web/trials-RPFWQ4GC.js"></script>
 <!-- web/NOTICE.txt -->
   </body>
 </html>
